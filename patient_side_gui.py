@@ -1,5 +1,6 @@
 import tkinter as tk
-
+from tkinter import filedialog
+from cpap_interface_analysis import analyze_cpap_file
 
 class PatientSideGUI:
     def __init__(self, root):
@@ -47,6 +48,10 @@ class PatientSideGUI:
             row=4, column=0, columnspan=2, padx=10, pady=5
         )
 
+        tk.Button(self.root, text="Select CPAP File", command=self.select_cpap_file).grid(
+            row=5, column=0, columnspan=2, padx=10, pady=5
+        )
+
     def validate_cpap_pressure(self):
         pressure_text = self.cpap_pressure_var.get().strip()
         if pressure_text == "":
@@ -64,3 +69,8 @@ class PatientSideGUI:
 
         self.cpap_message_var.set("")
         return True
+
+
+    def select_cpap_file(self):
+    file_path = filedialog.askopenfilename()
+    print(file_path)
