@@ -2,6 +2,7 @@ import tkinter as tk
 from tkinter import filedialog
 from cpap_interface_analysis import analyze_cpap_file
 from PIL import Image, ImageTk
+import matplotlib.pyplot as plt
 
 class PatientSideGUI:
     def __init__(self, root):
@@ -119,3 +120,19 @@ class PatientSideGUI:
         )
         self.apnea_count_var.set(str(results["apnea_count"]))
         self.display_flow_plot(results["plot_path"])
+
+
+    def display_flow_plot(self, plot_path):
+        image = Image.open(plot_path)
+        image = image.resize((500, 320))
+        self.flow_plot_image = ImageTk.PhotoImage(image)
+        self.flow_plot_label.config(image=self.flow_plot_image)
+
+def main():
+    root = tk.Tk()
+    PatientSideGUI(root)
+    root.mainloop()
+
+
+if __name__ == "__main__":
+    main()

@@ -9,6 +9,7 @@ from metrics_calculation import (
     calculate_breath_rate_bpm,
     calculate_apnea_count,
 )
+import matplotlib.pyplot as plt
 
 def analyze_cpap_file(filename):
     time_s, flow = flow_vs_time(filename)
@@ -19,13 +20,14 @@ def analyze_cpap_file(filename):
     breathing_rate_bpm = calculate_breath_rate_bpm(breaths, duration)
     apnea_count = calculate_apnea_count(breath_times)
 
+    plt.figure(figsize=(7, 5))
     plot_path = "flowrate_vs_time_plot.png"
     plt.figure()
     plt.plot(time_s, flow)
     plt.xlabel("Time (s)")
     plt.ylabel("Flow Rate (m^3/s)")
     plt.title("Flow Rate vs Time Curve")
-    plt.savefig(plot_path)
+    plt.savefig(plot_path, bbox_inches="tight", pad_inches=0.3)
     plt.close()
 
     return {
