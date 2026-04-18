@@ -10,36 +10,57 @@ class PatientSideGUI:
         self.mrn_var = tk.StringVar()
         self.room_number_var = tk.StringVar()
         self.cpap_pressure_var = tk.StringVar()
+        self.cpap_message_var = tk.StringVar()
 
         self.build_gui()
 
-
     def build_gui(self):
-	        tk.Label(self.root, text="Patient Name:").grid(row=0, column=0,
-	                                                       padx=10, pady=5,
-	                                                       sticky="e")
-	        tk.Entry(self.root,
-	                 textvariable=self.patient_name_var).grid(row=0, column=1,
-	                                                          padx=10, pady=5)
+        tk.Label(self.root, text="Patient Name:").grid(
+            row=0, column=0, padx=10, pady=5, sticky="e"
+        )
+        tk.Entry(self.root, textvariable=self.patient_name_var).grid(
+            row=0, column=1, padx=10, pady=5
+        )
 
-	        tk.Label(self.root, text="MRN:").grid(row=1, column=0,
-	                                              padx=10, pady=5,
-	                                              sticky="e")
-	        tk.Entry(self.root,
-	                 textvariable=self.mrn_var).grid(row=1, column=1,
-	                                                 padx=10, pady=5)
+        tk.Label(self.root, text="MRN:").grid(
+            row=1, column=0, padx=10, pady=5, sticky="e"
+        )
+        tk.Entry(self.root, textvariable=self.mrn_var).grid(
+            row=1, column=1, padx=10, pady=5
+        )
 
-	        tk.Label(self.root, text="Room Number:").grid(row=2, column=0,
-	                                                      padx=10, pady=5,
-	                                                      sticky="e")
-	        tk.Entry(self.root,
-	                 textvariable=self.room_number_var).grid(row=2, column=1,
-	                                                         padx=10, pady=5)
+        tk.Label(self.root, text="Room Number:").grid(
+            row=2, column=0, padx=10, pady=5, sticky="e"
+        )
+        tk.Entry(self.root, textvariable=self.room_number_var).grid(
+            row=2, column=1, padx=10, pady=5
+        )
 
-	        tk.Label(self.root,
-	                 text="CPAP Pressure (cmH2O):").grid(row=3, column=0,
-	                                                     padx=10, pady=5,
-	                                                     sticky="e")
-	        tk.Entry(self.root,
-	                 textvariable=self.cpap_pressure_var).grid(row=3, column=1,
-	                                                           padx=10, pady=5)
+        tk.Label(self.root, text="CPAP Pressure (cmH2O):").grid(
+            row=3, column=0, padx=10, pady=5, sticky="e"
+        )
+        tk.Entry(self.root, textvariable=self.cpap_pressure_var).grid(
+            row=3, column=1, padx=10, pady=5
+        )
+
+        tk.Label(self.root, textvariable=self.cpap_message_var).grid(
+            row=4, column=0, columnspan=2, padx=10, pady=5
+        )
+
+    def validate_cpap_pressure(self):
+        pressure_text = self.cpap_pressure_var.get().strip()
+        if pressure_text == "":
+            self.cpap_message_var.set("CPAP pressure is required.")
+            return False
+        try:
+            pressure_value = int(pressure_text)
+        except ValueError:
+            self.cpap_message_var.set("CPAP pressure must be an integer.")
+            return False
+
+        if pressure_value < 4 or pressure_value > 25:
+            self.cpap_message_var.set("CPAP pressure must be between 4 and 25.")
+            return False
+
+        self.cpap_message_var.set("")
+        return True
