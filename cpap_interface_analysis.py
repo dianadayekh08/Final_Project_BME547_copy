@@ -31,6 +31,5 @@ def analyze_cpap_file(filename):
     return {
         "breathing_rate_bpm": breathing_rate_bpm,
         "apnea_count": apnea_count,
-        "time_s": time_s,
-        "flow": flow,
+        "plot_path": plot_path
     }
