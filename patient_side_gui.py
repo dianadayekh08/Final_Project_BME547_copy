@@ -15,6 +15,8 @@ class PatientSideGUI:
 
         self.build_gui()
 
+        self.selected_file_path = ""
+
     def build_gui(self):
         tk.Label(self.root, text="Patient Name:").grid(
             row=0, column=0, padx=10, pady=5, sticky="e"
@@ -72,5 +74,9 @@ class PatientSideGUI:
 
 
     def select_cpap_file(self):
-    file_path = filedialog.askopenfilename()
-    print(file_path)
+        file_path = filedialog.askopenfilename()
+        if not file_path:
+            return
+        self.selected_file_path = file_path
+        results = analyze_cpap_file(file_path)
+        print(results)
