@@ -1,6 +1,7 @@
 import tkinter as tk
 from tkinter import filedialog
 from cpap_interface_analysis import analyze_cpap_file
+from PIL import Image, ImageTk
 
 class PatientSideGUI:
     def __init__(self, root):
@@ -14,9 +15,9 @@ class PatientSideGUI:
         self.cpap_message_var = tk.StringVar()
 
         self.selected_file_path = ""
+
         self.breathing_rate_var = tk.StringVar()
         self.apnea_count_var = tk.StringVar()
-        self.flow_plot_label = None
         self.flow_plot_image = None
 
         self.build_gui()
@@ -58,24 +59,33 @@ class PatientSideGUI:
             row=5, column=0, columnspan=2, padx=10, pady=5
         )
 
+        tk.Label(
+            self.root,
+            text="CPAP Calculated Data",
+            font=("Arial", 12, "bold")
+        ).grid(row=6, column=0, columnspan=2, padx=10, pady=(15, 5))
+
         tk.Label(self.root, text="Breathing Rate (breaths/min):").grid(
-            row=6, column=0, padx=10, pady=5, sticky="e"
+            row=7, column=0, padx=10, pady=5, sticky="e"
         )
         tk.Label(self.root, textvariable=self.breathing_rate_var).grid(
-            row=6, column=1, padx=10, pady=5, sticky="w"
+            row=7, column=1, padx=10, pady=5, sticky="w"
         )
 
         tk.Label(self.root, text="Number of Apnea Events:").grid(
-            row=7, column=0, padx=10, pady=5, sticky="e"
+            row=8, column=0, padx=10, pady=5, sticky="e"
         )
-        self.apnea_count_label = tk.Label(self.root, textvariable=self.apnea_count_var)
+        self.apnea_count_label = tk.Label(
+            self.root,
+            textvariable=self.apnea_count_var
+        )
         self.apnea_count_label.grid(
-            row=7, column=1, padx=10, pady=5, sticky="w"
+            row=8, column=1, padx=10, pady=5, sticky="w"
         )
 
         self.flow_plot_label = tk.Label(self.root)
         self.flow_plot_label.grid(
-            row=8, column=0, columnspan=2, padx=10, pady=10
+            row=9, column=0, columnspan=2, padx=10, pady=10
         )
 
     def validate_cpap_pressure(self):
@@ -103,3 +113,9 @@ class PatientSideGUI:
             return
         self.selected_file_path = file_path
         results = analyze_cpap_file(file_path)
+
+        self.breathing_rate_var.set(
+            f"{results['breathing_rate_bpm']:.2f}"
+        )
+        self.apnea_count_var.set(str(results["apnea_count"]))
+        self.display_flow_plot(results["plot_path"])
