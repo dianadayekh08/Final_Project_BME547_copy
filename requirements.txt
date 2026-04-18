@@ -1,0 +1,11 @@
+jupyter
+numpy
+pytest
+pytest-pycodestyle
+pytest-cov
+pymongo
+dnspython
+requests
+flask
+pillow
+pycryptodome
