@@ -13,9 +13,13 @@ class PatientSideGUI:
         self.cpap_pressure_var = tk.StringVar()
         self.cpap_message_var = tk.StringVar()
 
-        self.build_gui()
-
         self.selected_file_path = ""
+        self.breathing_rate_var = tk.StringVar()
+        self.apnea_count_var = tk.StringVar()
+        self.flow_plot_label = None
+        self.flow_plot_image = None
+
+        self.build_gui()
 
     def build_gui(self):
         tk.Label(self.root, text="Patient Name:").grid(
@@ -50,7 +54,7 @@ class PatientSideGUI:
             row=4, column=0, columnspan=2, padx=10, pady=5
         )
 
-        tk.Button(self.root, text="Select CPAP File", command=self.select_cpap_file).grid(
+        tk.Button(self.root, text="Select & Analyze a CPAP File", command=self.select_cpap_file).grid(
             row=5, column=0, columnspan=2, padx=10, pady=5
         )
 
@@ -79,4 +83,3 @@ class PatientSideGUI:
             return
         self.selected_file_path = file_path
         results = analyze_cpap_file(file_path)
-        print(results)
