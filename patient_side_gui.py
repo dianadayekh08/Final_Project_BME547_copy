@@ -58,6 +58,26 @@ class PatientSideGUI:
             row=5, column=0, columnspan=2, padx=10, pady=5
         )
 
+        tk.Label(self.root, text="Breathing Rate (breaths/min):").grid(
+            row=6, column=0, padx=10, pady=5, sticky="e"
+        )
+        tk.Label(self.root, textvariable=self.breathing_rate_var).grid(
+            row=6, column=1, padx=10, pady=5, sticky="w"
+        )
+
+        tk.Label(self.root, text="Number of Apnea Events:").grid(
+            row=7, column=0, padx=10, pady=5, sticky="e"
+        )
+        self.apnea_count_label = tk.Label(self.root, textvariable=self.apnea_count_var)
+        self.apnea_count_label.grid(
+            row=7, column=1, padx=10, pady=5, sticky="w"
+        )
+
+        self.flow_plot_label = tk.Label(self.root)
+        self.flow_plot_label.grid(
+            row=8, column=0, columnspan=2, padx=10, pady=10
+        )
+
     def validate_cpap_pressure(self):
         pressure_text = self.cpap_pressure_var.get().strip()
         if pressure_text == "":
