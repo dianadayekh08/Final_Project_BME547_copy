@@ -19,6 +19,15 @@ def analyze_cpap_file(filename):
     breathing_rate_bpm = calculate_breath_rate_bpm(breaths, duration)
     apnea_count = calculate_apnea_count(breath_times)
 
+    plot_path = "flowrate_vs_time_plot.png"
+    plt.figure()
+    plt.plot(time_s, flow)
+    plt.xlabel("Time (s)")
+    plt.ylabel("Flow Rate (m^3/s)")
+    plt.title("Flow Rate vs Time Curve")
+    plt.savefig(plot_path)
+    plt.close()
+
     return {
         "breathing_rate_bpm": breathing_rate_bpm,
         "apnea_count": apnea_count,
