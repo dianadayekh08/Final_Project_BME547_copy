@@ -119,6 +119,12 @@ class PatientSideGUI:
             f"{results['breathing_rate_bpm']:.2f}"
         )
         self.apnea_count_var.set(str(results["apnea_count"]))
+
+        if results["apnea_count"] >= 2:
+            self.apnea_count_label.config(fg="red")
+        else:
+            self.apnea_count_label.config(fg="black")
+        
         self.display_flow_plot(results["plot_path"])
 
 
