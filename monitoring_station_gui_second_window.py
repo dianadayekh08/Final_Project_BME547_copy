@@ -34,5 +34,15 @@ class SecondWindow:
         
         patient_data = retrieve_patient_data(patient_room)
 
+        
+        patient_mrn = patient_data["mrn"]
+        ttk.Label(self.win,
+                  text="Patient MRN: "
+                  ).grid(row=3, column=1)
+        ttk.Label(self.win,
+                  text=str(patient_mrn)
+                  ).grid(row=3, column=2)
+
+
     def close_cmd(self):
         self.win.destroy()
