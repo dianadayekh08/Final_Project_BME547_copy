@@ -114,5 +114,18 @@ class SecondWindow:
                       ).grid(row=8, column=1, columnspan=2)
         except KeyError:
             pass
+
+        try:
+            graph_base64_string = patient_data["cpap_records"][-1]["flow_image"]
+            graph = load_from_base64(graph_base64_string)
+
+            graph_label = ttk.Label(self.win, image=graph)
+            graph_label.image = graph
+            graph_label.grid(row=2, column=3, rowspan=6, columnspan=2)
+
+        except KeyError:
+            pass
+
+
     def close_cmd(self):
         self.win.destroy()
