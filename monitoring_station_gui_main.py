@@ -3,6 +3,7 @@ import tkinter as tk
 from tkinter import ttk
 from tkinter import messagebox
 from pymongo import MongoClient
+from monitoring_station_gui_second_window import SecondWindow
 
 app = Flask(__name__)
 
@@ -35,8 +36,14 @@ def main_window():
     def exit_bttn_cmmd():
         root.destroy()    
 
+    def open_second():
+        nonlocal sec_win
+        sec_win = SecondWindow()
+            
     root = tk.Tk()
     root.update()
+
+    sec_win: SecondWindow
 
     base_font = ("arial", 18)
     
@@ -55,6 +62,9 @@ def main_window():
     combobox_room["state"] = "readonly"
 
     combobox_room.grid(column=3, row=2, padx=5, pady=5)
+
+    tk.Button(root, text="Enter",
+               command=open_second).grid(row=2, column=4)
 
     exit_button = tk.Button(root, text="Exit",
                             font=base_font,
