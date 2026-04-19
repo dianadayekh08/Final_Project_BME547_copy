@@ -10,3 +10,14 @@ client.admin.command('ping')
 
 db = client["547FinalProject"]
 collection = db["patients"]
+
+def retrieve_occupied_rooms():
+    room_numbers = []
+    entries = collection.find()
+    for entry in entries:
+        room_numbers += [int(entry["room_number"])]
+    
+    if len(room_numbers) == 0:
+        return None
+    else:
+        return room_numbers
