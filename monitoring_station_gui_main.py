@@ -39,7 +39,11 @@ def main_window():
     def open_second():
         nonlocal sec_win
         sec_win = SecondWindow()
-            
+    
+    def enable_room_number_enter_bttn(event):
+        if room_value.get():
+            room_enter_button.config(state="normal")
+                
     root = tk.Tk()
     root.update()
 
@@ -58,13 +62,16 @@ def main_window():
                                occupied. Please try again later.")
 
     combobox_room = ttk.Combobox(root, font=base_font, textvariable=room_value)
+    combobox_room.bind("<<ComboboxSelected>>", enable_room_number_enter_bttn)
     combobox_room["values"] = room_numbers
     combobox_room["state"] = "readonly"
 
     combobox_room.grid(column=3, row=2, padx=5, pady=5)
 
-    tk.Button(root, text="Enter",
-               command=open_second).grid(row=2, column=4)
+    room_enter_button = tk.Button(root, text="Enter",
+                            command=open_second,
+                            state="disabled")  # start disabled
+    room_enter_button.grid(row=2, column=4)
 
     exit_button = tk.Button(root, text="Exit",
                             font=base_font,
