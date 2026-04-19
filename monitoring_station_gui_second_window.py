@@ -24,5 +24,15 @@ class SecondWindow:
         self.win = tk.Toplevel()
         self.win.title("Second Window")
 
+        room_label = "Room: "
+        ttk.Label(self.win,
+                  text=room_label
+                  ).grid(row=2, column=1)
+        ttk.Label(self.win,
+                  text=str(patient_room)
+                  ).grid(row=2, column=2)
+        
+        patient_data = retrieve_patient_data(patient_room)
+
     def close_cmd(self):
         self.win.destroy()
