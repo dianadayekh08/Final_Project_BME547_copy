@@ -1,6 +1,7 @@
 from flask import Flask, request, jsonify
 import tkinter as tk
 from tkinter import ttk
+from tkinter import messagebox
 from pymongo import MongoClient
 
 app = Flask(__name__)
@@ -39,9 +40,13 @@ def main_window():
     label_room.grid(column=2, row=2, sticky=tk.W, padx=5, pady=5)
 
     room_value = tk.StringVar()
+    room_numbers = retrieve_occupied_rooms()
+
+    if room_numbers == None:
+        messagebox.showwarning("Response", "None of the rooms are occupied. Please try again later.")
 
     combobox_room = ttk.Combobox(root, font=base_font, textvariable=room_value)
-    combobox_room["values"] = [1, 2]
+    combobox_room["values"] = room_numbers
     combobox_room["state"] = "readonly"
 
     combobox_room.grid(column=3, row=2, padx=5, pady=5)
@@ -52,7 +57,7 @@ if __name__ == "__main__":
         "name": "Ella Alan",
         "room_number": "12"
     }
-    collection.insert_one(entry)
-    retrieve_occupied_rooms()
-    #main_window()
+    #collection.insert_one(entry)
+    #retrieve_occupied_rooms()
+    main_window()
 
