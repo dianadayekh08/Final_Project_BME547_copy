@@ -49,9 +49,9 @@ def main_window():
 
     sec_win: SecondWindow
 
-    base_font = ("arial", 18)
+    base_font = ("arial", 16)
     
-    label_room = tk.Label(root, text="Select Room Number:", font=base_font)
+    label_room = ttk.Label(root, text="Select Room Number:", font=base_font)
     label_room.grid(column=2, row=2, sticky=tk.W, padx=5, pady=5)
 
     room_value = tk.StringVar()
@@ -68,14 +68,12 @@ def main_window():
 
     combobox_room.grid(column=3, row=2, padx=5, pady=5)
 
-    room_enter_button = tk.Button(root, text="Enter",
+    room_enter_button = ttk.Button(root, text="Enter",
                             command=open_second,
                             state="disabled")  # start disabled
     room_enter_button.grid(row=2, column=4)
 
-    exit_button = tk.Button(root, text="Exit",
-                            font=base_font,
-                            padx=2, pady=2,
+    exit_button = ttk.Button(root, text="Exit",
                             command=exit_bttn_cmmd
                             )
     exit_button.grid(column=4, row=1,
