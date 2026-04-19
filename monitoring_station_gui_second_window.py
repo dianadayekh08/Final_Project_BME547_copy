@@ -1,17 +1,28 @@
 import tkinter as tk
 from tkinter import ttk
 from tkinter import messagebox
+from pymongo import MongoClient
+from datetime import datetime
 
+uri_first_half = "mongodb+srv://dianadayekh08_db_user:UkfQ13E8EKMIKq4k"
+uri_second_half = "@clusterbme574.ef8ljzx.mongodb.net/?appName=ClusterBME574"
+uri = uri_first_half + uri_second_half
+
+client = MongoClient(uri)
+client.admin.command('ping')
+
+db = client["547FinalProject"]
+collection = db["patients"]
+
+def retrieve_patient_data(patient_room):
+    patient_data = collection.find_one({"room_number": str(patient_room)})
+    return patient_data
 
 class SecondWindow:
 
-    def __init__(self):
+    def __init__(self, patient_room):
         self.win = tk.Toplevel()
         self.win.title("Second Window")
-
-        ttk.Label(self.win,
-                  text="This is the second window"
-                  ).grid(row=0, column=0)
 
     def close_cmd(self):
         self.win.destroy()
