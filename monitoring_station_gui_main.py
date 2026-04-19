@@ -19,7 +19,8 @@ def retrieve_occupied_rooms():
     entries = collection.find()
     for entry in entries:
         try:
-            room_numbers += [int(entry["room_number"])]
+            if int(entry["room_number"]) not in room_numbers:
+                room_numbers += [int(entry["room_number"])]
         except KeyError:
             pass
     
@@ -30,6 +31,9 @@ def retrieve_occupied_rooms():
         return room_numbers
 
 def main_window():
+
+    def exit_bttn_cmmd():
+        root.destroy()    
 
     root = tk.Tk()
     root.update()
@@ -43,20 +47,30 @@ def main_window():
     room_numbers = retrieve_occupied_rooms()
 
     if room_numbers == None:
-        messagebox.showwarning("Response", "None of the rooms are occupied. Please try again later.")
+        messagebox.showwarning("Response", "None of the rooms are currently \
+                               occupied. Please try again later.")
 
     combobox_room = ttk.Combobox(root, font=base_font, textvariable=room_value)
     combobox_room["values"] = room_numbers
     combobox_room["state"] = "readonly"
 
     combobox_room.grid(column=3, row=2, padx=5, pady=5)
+
+    exit_button = tk.Button(root, text="Exit",
+                            font=base_font,
+                            padx=2, pady=2,
+                            command=exit_bttn_cmmd
+                            )
+    exit_button.grid(column=4, row=1,
+                     padx=5, pady=5)
+        
     root.mainloop()
 
 if __name__ == "__main__":
-    entry = {
-        "name": "Ella Alan",
-        "room_number": "12"
-    }
+    #entry = {
+    #    "name": "Ella Alan",
+    #    "room_number": "12"
+    #}
     #collection.insert_one(entry)
     #retrieve_occupied_rooms()
     main_window()
