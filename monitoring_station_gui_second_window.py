@@ -134,33 +134,18 @@ class SecondWindow:
                                     command=self.close_cmd)
         change_room_bttn.grid(row=1, column=1)
 
+        update_button = ttk.Button(self.win,
+                                   text="Update CPAP Pressure",
+                                   command=self.update_cpap_pressure)
+        update_button.grid(row=9, column=1, columnspan=2)        
+
     def close_cmd(self):
         self.win.destroy()
 
-    def validate_pressure(self, new_value):
-        if new_value == "":
-            return True
-
-        try:
-            value = float(new_value)
-            if 4 <= value <= 25:
-                return True
-            else:
-                messagebox.showerror(
-                    "Invalid Input",
-                    "The pressure entered must be between 4 and 25"
-                )
-                self.cpap_entry.focus()
-                return False
-        except ValueError:
-            messagebox.showerror(
-                "Invalid Input",
-                "Please enter a valid number"
-            )
-            self.cpap_entry.focus()
-            return False
-    
     def update_cpap_pressure(self):
+        current_text = self.cpap_value_label.cget("text")
+        self.original_pressure = current_text.replace(" cmH2O", "")
+
         self.cpap_value_label.grid_forget()
 
         vcmd = (self.win.register(self.validate_pressure), "%P")
@@ -171,6 +156,50 @@ class SecondWindow:
             validatecommand=vcmd
         )
         self.cpap_entry.grid(row=5, column=2)
+
+        self.cpap_entry.insert(0, self.original_pressure)
         self.cpap_entry.focus()
 
         self.cpap_entry.bind("<Return>", self.save_cpap_pressure)
+
+    def restore_original(self):
+        self.cpap_entry.delete(0, tk.END)
+        self.cpap_entry.insert(0, self.original_pressure)
+
+    def validate_pressure(self, new_value):
+        if new_value == "":
+            self.restore_original()
+            return False
+
+        try:
+            value = float(new_value)
+            if 4 <= value <= 25:
+                return True
+            else:
+                messagebox.showerror(
+                    "Invalid Input",
+                    "The pressure entered must be between 4 and 25"
+                )
+                self.restore_original()
+                return False
+        except ValueError:
+            messagebox.showerror(
+                "Invalid Input",
+                "Please enter a valid number"
+            )
+            self.restore_original()
+            return False
+    
+    def save_cpap_pressure(self, event=None):
+        value = self.cpap_entry.get()
+
+        self.cpap_entry.grid_forget()
+
+        self.cpap_value_label = ttk.Label(
+            self.win,
+            text=value + " cmH2O"
+        )
+        self.cpap_value_label.grid(row=5, column=2)
+
+
+
