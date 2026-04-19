@@ -9,7 +9,7 @@ class SecondWindow:
         self.win = tk.Toplevel()
         self.win.title("Second Window")
 
-        ttk.Label(self.win, 
+        ttk.Label(self.win,
                   text="This is the second window"
                   ).grid(row=0, column=0)
 
