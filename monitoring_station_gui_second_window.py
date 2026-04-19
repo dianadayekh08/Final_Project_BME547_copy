@@ -9,7 +9,9 @@ class SecondWindow:
         self.win = tk.Toplevel()
         self.win.title("Second Window")
 
-        ttk.Label(self.win, text="This is the second window of the monitoring station GUI").grid(row=0, column=0)
+        ttk.Label(self.win, 
+                  text="This is the second window"
+                  ).grid(row=0, column=0)
 
     def close_cmd(self):
         self.win.destroy()
