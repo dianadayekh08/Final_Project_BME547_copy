@@ -78,14 +78,11 @@ def main_window():
                                    )
     room_enter_button.grid(row=2, column=4)
 
-    exit_button = ttk.Button(root, text="Exit",
-                             command=exit_bttn_cmmd
-                            )
-    exit_button.grid(column=4, row=1,
-                     padx=5, pady=5
-                     )
-        
+    exit_button = ttk.Button(root, text="Exit", command=exit_bttn_cmmd)
+    exit_button.grid(column=4, row=1, padx=5, pady=5)
+
     root.mainloop()
+
 
 if __name__ == "__main__":
     main_window()
