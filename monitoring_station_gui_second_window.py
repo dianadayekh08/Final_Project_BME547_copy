@@ -3,6 +3,9 @@ from tkinter import ttk
 from tkinter import messagebox
 from pymongo import MongoClient
 from datetime import datetime
+import base64
+import io
+from PIL import Image, ImageTk
 
 uri_first_half = "mongodb+srv://dianadayekh08_db_user:UkfQ13E8EKMIKq4k"
 uri_second_half = "@clusterbme574.ef8ljzx.mongodb.net/?appName=ClusterBME574"
@@ -14,9 +17,17 @@ client.admin.command('ping')
 db = client["547FinalProject"]
 collection = db["patients"]
 
+
 def retrieve_patient_data(patient_room):
     patient_data = collection.find_one({"room_number": str(patient_room)})
     return patient_data
+
+
+def load_from_base64(b64_string):
+    image_bytes = base64.b64decode(b64_string)
+    image = Image.open(io.BytesIO(image_bytes))
+    return ImageTk.PhotoImage(image)
+
 
 class SecondWindow:
 
