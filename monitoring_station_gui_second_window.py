@@ -69,5 +69,28 @@ class SecondWindow:
         except KeyError:
             pass
 
+        try:
+            apnea_count = patient_data["cpap_records"][-1]["apnea_count"]
+
+            if apnea_count >= 2:
+                ttk.Label(self.win,
+                          text="Apnea Events: "
+                          ).grid(row=7, column=1)
+                style = ttk.Style()
+                style.configure("Red.TLabel", foreground="red")                
+                ttk.Label(self.win,
+                        text=str(apnea_count),
+                        style="Red.TLabel",
+                        ).grid(row=7, column=2)
+            else:
+                ttk.Label(self.win,
+                          text="Apnea Events: "
+                          ).grid(row=7, column=1)                
+                ttk.Label(self.win,
+                        text=str(apnea_count),
+                        ).grid(row=7, column=2)
+        except KeyError:
+            pass
+
     def close_cmd(self):
         self.win.destroy()
