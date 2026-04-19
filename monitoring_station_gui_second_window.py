@@ -92,5 +92,16 @@ class SecondWindow:
         except KeyError:
             pass
 
+
+        try:
+            time_recorded = patient_data["cpap_records"][-1]["timestamp"]
+            dt = datetime.fromisoformat(time_recorded)
+            time_formatted = dt.strftime("%B {day}, %Y at %I:%M %p").format(day=dt.day)
+            time_label = "Data as of " + time_formatted
+            ttk.Label(self.win,
+                      text=time_label
+                      ).grid(row=8, column=1, columnspan=2)
+        except KeyError:
+            pass
     def close_cmd(self):
         self.win.destroy()
