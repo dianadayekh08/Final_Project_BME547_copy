@@ -176,22 +176,30 @@ class SecondWindow:
             if 4 <= value <= 25:
                 return True
             else:
-                messagebox.showerror(
-                    "Invalid Input",
-                    "The pressure entered must be between 4 and 25"
-                )
                 self.restore_original()
                 return False
         except ValueError:
-            messagebox.showerror(
-                "Invalid Input",
-                "Please enter a valid number"
-            )
             self.restore_original()
             return False
     
+    def is_valid_pressure(self, value):
+        try:
+            value = float(value)
+            return 4 <= value <= 25
+        except ValueError:
+            return False
+
+
     def save_cpap_pressure(self, event=None):
         value = self.cpap_entry.get()
+
+        if not self.is_valid_pressure(value):
+            messagebox.showerror(
+                "Invalid Input",
+                "The pressure entered must be between 4 and 25"
+            )
+            self.restore_original()
+            return
 
         self.cpap_entry.grid_forget()
 
@@ -200,6 +208,4 @@ class SecondWindow:
             text=value + " cmH2O"
         )
         self.cpap_value_label.grid(row=5, column=2)
-
-
 
