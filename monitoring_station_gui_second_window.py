@@ -63,10 +63,13 @@ class SecondWindow:
         
         latest_cpap_pressure = patient_data["cpap_records"][-1]["cpap_pressure"]
         ttk.Label(self.win,
-                  text="Latest recorded CPAP pressure: ")
-        ttk.Label(self.win,
-                  text=str(latest_cpap_pressure) + " cmH2O"
-                  ).grid(row=5, column=2)
+                  text="Latest recorded CPAP pressure: "
+                  ).grid(row=5, column=1)
+        self.cpap_value_label = ttk.Label(
+            self.win,
+            text=str(latest_cpap_pressure) + " cmH2O"
+        )
+        self.cpap_value_label.grid(row=5, column=2)
 
         
         try:
@@ -126,6 +129,33 @@ class SecondWindow:
         except KeyError:
             pass
 
+        change_room_bttn = ttk.Button(self.win,
+                                    text="Choose a different room",
+                                    command=self.close_cmd)
+        change_room_bttn.grid(row=1, column=1)
 
     def close_cmd(self):
         self.win.destroy()
+
+    def validate_pressure(self, new_value):
+        if new_value == "":
+            return True
+
+        try:
+            value = float(new_value)
+            if 4 <= value <= 25:
+                return True
+            else:
+                messagebox.showerror(
+                    "Invalid Input",
+                    "The pressure entered must be between 4 and 25"
+                )
+                self.cpap_entry.focus()
+                return False
+        except ValueError:
+            messagebox.showerror(
+                "Invalid Input",
+                "Please enter a valid number"
+            )
+            self.cpap_entry.focus()
+            return False
