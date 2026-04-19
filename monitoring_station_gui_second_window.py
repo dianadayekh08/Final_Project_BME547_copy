@@ -159,3 +159,18 @@ class SecondWindow:
             )
             self.cpap_entry.focus()
             return False
+    
+    def update_cpap_pressure(self):
+        self.cpap_value_label.grid_forget()
+
+        vcmd = (self.win.register(self.validate_pressure), "%P")
+
+        self.cpap_entry = ttk.Entry(
+            self.win,
+            validate="focusout",
+            validatecommand=vcmd
+        )
+        self.cpap_entry.grid(row=5, column=2)
+        self.cpap_entry.focus()
+
+        self.cpap_entry.bind("<Return>", self.save_cpap_pressure)
