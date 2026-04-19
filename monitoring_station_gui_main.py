@@ -17,11 +17,15 @@ def retrieve_occupied_rooms():
     room_numbers = []
     entries = collection.find()
     for entry in entries:
-        room_numbers += [int(entry["room_number"])]
+        try:
+            room_numbers += [int(entry["room_number"])]
+        except KeyError:
+            pass
     
     if len(room_numbers) == 0:
         return None
     else:
+        print(room_numbers)
         return room_numbers
 
 def main_window():
@@ -44,5 +48,11 @@ def main_window():
     root.mainloop()
 
 if __name__ == "__main__":
-    main_window()
+    entry = {
+        "name": "Ella Alan",
+        "room_number": "12"
+    }
+    collection.insert_one(entry)
+    retrieve_occupied_rooms()
+    #main_window()
 
