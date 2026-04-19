@@ -34,7 +34,6 @@ class SecondWindow:
         
         patient_data = retrieve_patient_data(patient_room)
 
-        
         patient_mrn = patient_data["mrn"]
         ttk.Label(self.win,
                   text="Patient MRN: "
@@ -43,6 +42,20 @@ class SecondWindow:
                   text=str(patient_mrn)
                   ).grid(row=3, column=2)
 
+        name = patient_data["patient_name"]
+        ttk.Label(self.win,
+                  text="Patient Name: "
+                  ).grid(row=4, column=1)
+        ttk.Label(self.win,
+                  text=name,
+                  ).grid(row=4, column=2)
+        
+        latest_cpap_pressure = patient_data["cpap_records"][-1]["cpap_pressure"]
+        ttk.Label(self.win,
+                  text="Latest recorded CPAP pressure: ")
+        ttk.Label(self.win,
+                  text=str(latest_cpap_pressure) + " cmH2O"
+                  ).grid(row=5, column=2)
 
     def close_cmd(self):
         self.win.destroy()
