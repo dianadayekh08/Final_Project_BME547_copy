@@ -57,5 +57,17 @@ class SecondWindow:
                   text=str(latest_cpap_pressure) + " cmH2O"
                   ).grid(row=5, column=2)
 
+        
+        try:
+            breathing_rate = patient_data["cpap_records"][-1]["breathing_rate_bpm"]
+            ttk.Label(self.win,
+                      text="Breathing rate: "
+                      ).grid(row=6, column=1)
+            ttk.Label(self.win,
+                      text=str(breathing_rate) + "bpm"
+                      ).grid(row=6, column=2)
+        except KeyError:
+            pass
+
     def close_cmd(self):
         self.win.destroy()
