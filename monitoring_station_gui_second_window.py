@@ -1,17 +1,225 @@
 import tkinter as tk
 from tkinter import ttk
 from tkinter import messagebox
+from pymongo import MongoClient
+from datetime import datetime
+import base64
+import io
+from PIL import Image, ImageTk
+
+uri_first_half = "mongodb+srv://dianadayekh08_db_user:UkfQ13E8EKMIKq4k"
+uri_second_half = "@clusterbme574.ef8ljzx.mongodb.net/?appName=ClusterBME574"
+uri = uri_first_half + uri_second_half
+
+client = MongoClient(uri)
+client.admin.command('ping')
+
+db = client["547FinalProject"]
+collection = db["patients"]
+
+
+def retrieve_patient_data(patient_room):
+    patient_data = collection.find_one({"room_number": str(patient_room)})
+    return patient_data
+
+
+def load_from_base64(b64_string):
+    image_bytes = base64.b64decode(b64_string)
+    image = Image.open(io.BytesIO(image_bytes))
+    return ImageTk.PhotoImage(image)
 
 
 class SecondWindow:
 
-    def __init__(self):
+    def __init__(self, patient_room):
         self.win = tk.Toplevel()
         self.win.title("Second Window")
 
+        room_label = "Room: "
         ttk.Label(self.win,
-                  text="This is the second window"
-                  ).grid(row=0, column=0)
+                  text=room_label
+                  ).grid(row=2, column=1)
+        ttk.Label(self.win,
+                  text=str(patient_room)
+                  ).grid(row=2, column=2)
+
+        patient_data = retrieve_patient_data(patient_room)
+
+        patient_mrn = patient_data["mrn"]
+        ttk.Label(self.win,
+                  text="Patient MRN: "
+                  ).grid(row=3, column=1)
+        ttk.Label(self.win,
+                  text=str(patient_mrn)
+                  ).grid(row=3, column=2)
+
+        name = patient_data["patient_name"]
+        ttk.Label(self.win,
+                  text="Patient Name: "
+                  ).grid(row=4, column=1)
+        ttk.Label(self.win,
+                  text=name,
+                  ).grid(row=4, column=2)
+
+        latest_cpap = patient_data["cpap_records"][-1]
+        latest_cpap_pressure = latest_cpap["cpap_pressure"]
+        ttk.Label(self.win,
+                  text="Latest recorded CPAP pressure: "
+                  ).grid(row=5, column=1)
+        self.cpap_value_label = ttk.Label(
+            self.win,
+            text=str(latest_cpap_pressure) + " cmH2O"
+        )
+        self.cpap_value_label.grid(row=5, column=2)
+
+        try:
+            breathing_rate = latest_cpap["breathing_rate_bpm"]
+            ttk.Label(self.win,
+                      text="Breathing rate: "
+                      ).grid(row=6, column=1)
+            ttk.Label(self.win,
+                      text=str(breathing_rate) + "bpm"
+                      ).grid(row=6, column=2)
+        except KeyError:
+            pass
+
+        try:
+            apnea_count = latest_cpap["apnea_count"]
+
+            if apnea_count >= 2:
+                ttk.Label(self.win,
+                          text="Apnea Events: "
+                          ).grid(row=7, column=1)
+                style = ttk.Style()
+                style.configure("Red.TLabel", foreground="red")
+                ttk.Label(self.win,
+                          text=str(apnea_count),
+                          style="Red.TLabel",
+                          ).grid(row=7, column=2)
+            else:
+                ttk.Label(self.win,
+                          text="Apnea Events: "
+                          ).grid(row=7, column=1)
+                ttk.Label(self.win,
+                          text=str(apnea_count),
+                          ).grid(row=7, column=2)
+        except KeyError:
+            pass
+
+        try:
+            time_recorded = latest_cpap["timestamp"]
+            dt = datetime.fromisoformat(time_recorded)
+            time_formatted = dt.strftime("%B {day}, %Y at %I:%M %p"
+                                         ).format(day=dt.day)
+            self.time_label = ttk.Label(self.win,
+                                        text="Data as of "+time_formatted
+                                        ).grid(row=8, column=1, columnspan=2)
+
+        except KeyError:
+            pass
+
+        try:
+            graph_base64_string = latest_cpap["flow_image"]
+            graph = load_from_base64(graph_base64_string)
+
+            graph_label = ttk.Label(self.win, image=graph)
+            graph_label.image = graph
+            graph_label.grid(row=2, column=3, rowspan=6, columnspan=2)
+
+        except KeyError:
+            pass
+
+        change_room_bttn = ttk.Button(self.win,
+                                      text="Choose a different room",
+                                      command=self.close_cmd)
+        change_room_bttn.grid(row=1, column=1)
+
+        update_button = ttk.Button(self.win,
+                                   text="Update CPAP Pressure",
+                                   command=self.update_cpap_pressure)
+        update_button.grid(row=9, column=1, columnspan=2)
 
     def close_cmd(self):
         self.win.destroy()
+
+    def update_cpap_pressure(self):
+        current_text = self.cpap_value_label.cget("text")
+        self.original_pressure = current_text.replace(" cmH2O", "")
+
+        self.cpap_value_label.grid_forget()
+
+        vcmd = (self.win.register(self.validate_pressure), "%P")
+
+        self.cpap_entry = ttk.Entry(
+            self.win,
+            validate="focusout",
+            validatecommand=vcmd
+        )
+        self.cpap_entry.grid(row=5, column=2)
+
+        self.cpap_entry.insert(0, self.original_pressure)
+        self.cpap_entry.focus()
+
+        self.cpap_entry.bind("<Return>", self.save_cpap_pressure)
+
+    def restore_original(self):
+        self.cpap_entry.delete(0, tk.END)
+        self.cpap_entry.insert(0, self.original_pressure)
+
+    def validate_pressure(self, new_value):
+        if new_value == "":
+            self.restore_original()
+            return False
+
+        try:
+            value = float(new_value)
+            if 4 <= value <= 25:
+                return True
+            else:
+                self.restore_original()
+                return False
+        except ValueError:
+            self.restore_original()
+            return False
+
+    def is_valid_pressure(self, value):
+        try:
+            value = float(value)
+            return 4 <= value <= 25
+        except ValueError:
+            return False
+
+    def save_cpap_pressure(self, event=None):
+        value = self.cpap_entry.get()
+
+        if not self.is_valid_pressure(value):
+            messagebox.showerror(
+                "Invalid Input",
+                "The pressure entered must be between 4 and 25"
+            )
+            self.restore_original()
+            return
+
+        self.cpap_entry.grid_forget()
+
+        self.cpap_value_label = ttk.Label(
+            self.win,
+            text=value + " cmH2O"
+        )
+        self.cpap_value_label.grid(row=5, column=2)
+
+        try:
+            self.time_label.grid_forget()
+            now = datetime.now()
+            time_formatted = now.strftime("%B {day}, %Y at %I:%M %p"
+                                          ).format(day=now.day)
+            self.time_label = ttk.Label(self.win,
+                                        text="Data as of "+time_formatted
+                                        ).grid(row=8, column=1, columnspan=2)
+        except AttributeError:
+            now = datetime.now()
+            time_formatted = now.strftime("%B {day}, %Y at %I:%M %p"
+                                          ).format(day=now.day)
+            self.time_label = ttk.Label(self.win,
+                                        text="Data as of "+time_formatted
+                                        ).grid(row=8, column=1, columnspan=2)
