@@ -1,8 +1,10 @@
 from flask import Flask, request, jsonify
 import tkinter as tk
+import base64
 from tkinter import ttk
 from tkinter import messagebox
 from pymongo import MongoClient
+from datetime import datetime
 from monitoring_station_gui_second_window import SecondWindow
 
 app = Flask(__name__)
@@ -17,6 +19,10 @@ client.admin.command('ping')
 db = client["547FinalProject"]
 collection = db["patients"]
 
+
+def encode_file_to_base64(filepath):
+    with open(filepath, "rb") as f:
+        return base64.b64encode(f.read()).decode("utf-8")
 
 def retrieve_occupied_rooms():
     room_numbers = []
@@ -37,18 +43,19 @@ def retrieve_occupied_rooms():
 
 def main_window():
 
+    sec_win = None
     def exit_bttn_cmmd():
         root.destroy()
 
     def open_second():
+        nonlocal sec_win
 
-        if sec_win is not None and sec_win.winfo_exists():
-            sec_win.lift()
-            return
+        if sec_win is not None and sec_win.win.winfo_exists():
+            sec_win.win.destroy()
 
         patient_room = room_value.get()
-        nonlocal sec_win
         sec_win = SecondWindow(patient_room)
+
 
     def enable_room_number_enter_bttn(event):
         if room_value.get():
@@ -88,4 +95,28 @@ def main_window():
 
 
 if __name__ == "__main__":
+    encoded_image_1 = encode_file_to_base64("test_file.png")
+    encoded_image_2 = encode_file_to_base64("test_file2.png")
+
+    patient_data = {
+        "mrn": "123456",
+        "patient_name": "Jane Doe",
+        "room_number": "21",
+        "cpap_pressure": 10,
+        "cpap_records": [
+            {
+                "timestamp": "2026-04-07T10:30:00",
+                "breathing_rate_bpm": 14,
+                "apnea_count": 1,
+                "flow_image": encoded_image_1
+            },
+            {
+                "timestamp": "2026-04-07T11:15:00",
+                "breathing_rate_bpm": 13,
+                "apnea_count": 3,
+                "flow_image": encoded_image_2
+            }
+        ]
+    }
+    result = collection.insert_one(patient_data)
     main_window()
