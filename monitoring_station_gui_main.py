@@ -54,7 +54,6 @@ def main_window():
 
     sec_win: SecondWindow
 
-
     label_room = ttk.Label(root, text="Select Room Number:")
     label_room.grid(column=2, row=2, sticky=tk.W, padx=5, pady=5)
 
@@ -84,18 +83,4 @@ def main_window():
 
 
 if __name__ == "__main__":
-    patient_data = {
-        "mrn": "123456",
-        "patient_name": "Jane Doe",
-        "room_number": "19",
-        "cpap_records": [
-            {
-                "timestamp": "2026-04-07T10:30:00",
-                "cpap_pressure": 10,
-                "breathing_rate_bpm": 14,
-                "apnea_count": 3,
-            }
-        ],
-    }
-    collection.insert_one(patient_data)
     main_window()
