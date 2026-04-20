@@ -42,7 +42,7 @@ class SecondWindow:
         ttk.Label(self.win,
                   text=str(patient_room)
                   ).grid(row=2, column=2)
-        
+
         patient_data = retrieve_patient_data(patient_room)
 
         patient_mrn = patient_data["mrn"]
@@ -60,8 +60,9 @@ class SecondWindow:
         ttk.Label(self.win,
                   text=name,
                   ).grid(row=4, column=2)
-        
-        latest_cpap_pressure = patient_data["cpap_records"][-1]["cpap_pressure"]
+
+        latest_cpap = patient_data["cpap_records"][-1]
+        latest_cpap_pressure = latest_cpap["cpap_pressure"]
         ttk.Label(self.win,
                   text="Latest recorded CPAP pressure: "
                   ).grid(row=5, column=1)
@@ -71,9 +72,8 @@ class SecondWindow:
         )
         self.cpap_value_label.grid(row=5, column=2)
 
-        
         try:
-            breathing_rate = patient_data["cpap_records"][-1]["breathing_rate_bpm"]
+            breathing_rate = latest_cpap["breathing_rate_bpm"]
             ttk.Label(self.win,
                       text="Breathing rate: "
                       ).grid(row=6, column=1)
@@ -84,42 +84,41 @@ class SecondWindow:
             pass
 
         try:
-            apnea_count = patient_data["cpap_records"][-1]["apnea_count"]
+            apnea_count = latest_cpap["apnea_count"]
 
             if apnea_count >= 2:
                 ttk.Label(self.win,
                           text="Apnea Events: "
                           ).grid(row=7, column=1)
                 style = ttk.Style()
-                style.configure("Red.TLabel", foreground="red")                
+                style.configure("Red.TLabel", foreground="red")            
                 ttk.Label(self.win,
-                        text=str(apnea_count),
-                        style="Red.TLabel",
-                        ).grid(row=7, column=2)
+                          text=str(apnea_count),
+                          style="Red.TLabel",
+                          ).grid(row=7, column=2)
             else:
                 ttk.Label(self.win,
                           text="Apnea Events: "
-                          ).grid(row=7, column=1)                
+                          ).grid(row=7, column=1)         
                 ttk.Label(self.win,
-                        text=str(apnea_count),
-                        ).grid(row=7, column=2)
+                          text=str(apnea_count),
+                          ).grid(row=7, column=2)
         except KeyError:
             pass
 
-
         try:
-            time_recorded = patient_data["cpap_records"][-1]["timestamp"]
+            time_recorded = latest_cpap["timestamp"]
             dt = datetime.fromisoformat(time_recorded)
             time_formatted = dt.strftime("%B {day}, %Y at %I:%M %p").format(day=dt.day)
             self.time_label =  ttk.Label(self.win,
-                                    text="Data as of " + time_formatted
-                                    ).grid(row=8, column=1, columnspan=2)
+                                         text="Data as of "+time_formatted
+                                         ).grid(row=8, column=1, columnspan=2)
 
         except KeyError:
             pass
 
         try:
-            graph_base64_string = patient_data["cpap_records"][-1]["flow_image"]
+            graph_base64_string = latest_cpap["flow_image"]
             graph = load_from_base64(graph_base64_string)
 
             graph_label = ttk.Label(self.win, image=graph)
@@ -130,14 +129,14 @@ class SecondWindow:
             pass
 
         change_room_bttn = ttk.Button(self.win,
-                                    text="Choose a different room",
-                                    command=self.close_cmd)
+                                      text="Choose a different room",
+                                      command=self.close_cmd)
         change_room_bttn.grid(row=1, column=1)
 
         update_button = ttk.Button(self.win,
                                    text="Update CPAP Pressure",
                                    command=self.update_cpap_pressure)
-        update_button.grid(row=9, column=1, columnspan=2)        
+        update_button.grid(row=9, column=1, columnspan=2)    
 
     def close_cmd(self):
         self.win.destroy()
@@ -181,14 +180,13 @@ class SecondWindow:
         except ValueError:
             self.restore_original()
             return False
-    
+
     def is_valid_pressure(self, value):
         try:
             value = float(value)
             return 4 <= value <= 25
         except ValueError:
             return False
-
 
     def save_cpap_pressure(self, event=None):
         value = self.cpap_entry.get()
@@ -212,13 +210,14 @@ class SecondWindow:
         try:
             self.time_label.grid_forget()
             now = datetime.now()
-            time_formatted = now.strftime("%B {day}, %Y at %I:%M %p").format(day=now.day)
+            time_formatted = now.strftime("%B {day}, %Y at %I:%M %p"
+                                          ).format(day=now.day)
             self.time_label =  ttk.Label(self.win,
-                                    text="Data as of " + time_formatted
-                                    ).grid(row=8, column=1, columnspan=2)
+                                         text="Data as of "+time_formatted
+                                         ).grid(row=8, column=1, columnspan=2)
         except AttributeError:
             now = datetime.now()
             time_formatted = now.strftime("%B {day}, %Y at %I:%M %p").format(day=now.day)
             self.time_label =  ttk.Label(self.win,
-                                    text="Data as of " + time_formatted
-                                    ).grid(row=8, column=1, columnspan=2)
+                                         text="Data as of "+time_formatted
+                                         ).grid(row=8, column=1, columnspan=2)
