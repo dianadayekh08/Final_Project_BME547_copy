@@ -41,8 +41,9 @@ def main_window():
         root.destroy()
 
     def open_second():
+        patient_room = room_value.get()
         nonlocal sec_win
-        sec_win = SecondWindow()
+        sec_win = SecondWindow(patient_room)
 
     def enable_room_number_enter_bttn(event):
         if room_value.get():
@@ -53,23 +54,21 @@ def main_window():
 
     sec_win: SecondWindow
 
-    base_font = ("arial", 16)
 
-    label_room = ttk.Label(root, text="Select Room Number:", font=base_font)
+    label_room = ttk.Label(root, text="Select Room Number:")
     label_room.grid(column=2, row=2, sticky=tk.W, padx=5, pady=5)
 
-    room_value = tk.StringVar()
+    room_value = tk.IntVar()
     room_numbers = retrieve_occupied_rooms()
 
     if room_numbers is None:
         messagebox.showwarning("Response",
                                "None of the rooms are currently occupied.")
 
-    combobox_room = ttk.Combobox(root, font=base_font, textvariable=room_value)
+    combobox_room = ttk.Combobox(root, textvariable=room_value)
     combobox_room.bind("<<ComboboxSelected>>", enable_room_number_enter_bttn)
     combobox_room["values"] = room_numbers
     combobox_room["state"] = "readonly"
-
     combobox_room.grid(column=3, row=2, padx=5, pady=5)
 
     room_enter_button = ttk.Button(root, text="Enter",
@@ -85,4 +84,18 @@ def main_window():
 
 
 if __name__ == "__main__":
+    patient_data = {
+        "mrn": "123456",
+        "patient_name": "Jane Doe",
+        "room_number": "19",
+        "cpap_records": [
+            {
+                "timestamp": "2026-04-07T10:30:00",
+                "cpap_pressure": 10,
+                "breathing_rate_bpm": 14,
+                "apnea_count": 3,
+            }
+        ],
+    }
+    collection.insert_one(patient_data)
     main_window()
