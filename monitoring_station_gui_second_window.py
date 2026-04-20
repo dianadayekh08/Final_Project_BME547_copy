@@ -111,10 +111,10 @@ class SecondWindow:
             time_recorded = patient_data["cpap_records"][-1]["timestamp"]
             dt = datetime.fromisoformat(time_recorded)
             time_formatted = dt.strftime("%B {day}, %Y at %I:%M %p").format(day=dt.day)
-            time_label = "Data as of " + time_formatted
-            ttk.Label(self.win,
-                      text=time_label
-                      ).grid(row=8, column=1, columnspan=2)
+            self.time_label =  ttk.Label(self.win,
+                                    text="Data as of " + time_formatted
+                                    ).grid(row=8, column=1, columnspan=2)
+
         except KeyError:
             pass
 
@@ -209,3 +209,16 @@ class SecondWindow:
         )
         self.cpap_value_label.grid(row=5, column=2)
 
+        try:
+            self.time_label.grid_forget()
+            now = datetime.now()
+            time_formatted = now.strftime("%B {day}, %Y at %I:%M %p").format(day=now.day)
+            self.time_label =  ttk.Label(self.win,
+                                    text="Data as of " + time_formatted
+                                    ).grid(row=8, column=1, columnspan=2)
+        except AttributeError:
+            now = datetime.now()
+            time_formatted = now.strftime("%B {day}, %Y at %I:%M %p").format(day=now.day)
+            self.time_label =  ttk.Label(self.win,
+                                    text="Data as of " + time_formatted
+                                    ).grid(row=8, column=1, columnspan=2)
