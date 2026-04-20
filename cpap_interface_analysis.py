@@ -15,6 +15,21 @@ import matplotlib.pyplot as plt
 
 
 def analyze_cpap_file(filename):
+    """Analyze a CPAP data file and prepare results for the GUI.
+
+    This helper function uses the CPAP assignment helper functions to compute
+    the metrics required by the GUI. It calculates flow versus time, breathing
+    rate in breaths per minute, and apnea count. It also generates and saves a
+    flow-versus-time plot so the GUI can display both the calculated values and
+    the graph.
+
+    Args:
+        filename (str): Path to the CPAP data file to analyze.
+
+    Returns:
+        dict: Dictionary containing breathing rate in breaths per minute,
+        apnea count, and the file path to the saved flow-versus-time plot.
+    """
     time_s, flow = flow_vs_time(filename)
 
     duration = calculate_duration(time_s)
