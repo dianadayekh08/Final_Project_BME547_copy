@@ -35,6 +35,13 @@ def resize_keep_aspect_pil(img, max_width):
     return img.resize(new_size, Image.Resampling.LANCZOS)
 
 
+def load_resized_from_base64(b64_string, root):
+    image_bytes = base64.b64decode(b64_string)
+    img = Image.open(io.BytesIO(image_bytes))
+    max_width = root.winfo_screenwidth() // 3
+    img = resize_keep_aspect_pil(img, max_width)
+    return ImageTk.PhotoImage(img)
+
 class SecondWindow:
 
     def __init__(self, patient_room):
