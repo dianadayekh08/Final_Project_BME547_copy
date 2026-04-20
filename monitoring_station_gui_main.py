@@ -41,6 +41,11 @@ def main_window():
         root.destroy()
 
     def open_second():
+
+        if sec_win is not None and sec_win.winfo_exists():
+            sec_win.lift()
+            return
+
         patient_room = room_value.get()
         nonlocal sec_win
         sec_win = SecondWindow(patient_room)
