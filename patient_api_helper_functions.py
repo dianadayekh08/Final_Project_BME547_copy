@@ -1,3 +1,5 @@
+import base64
+
 import requests
 
 
@@ -8,7 +10,7 @@ def build_patient_payload(
     cpap_pressure="",
     breathing_rate_bpm=None,
     apnea_count=None,
-    plot_path=""
+    plot_path="",
 ):
     payload = {
         "patient_mrn": mrn,
@@ -28,9 +30,15 @@ def build_patient_payload(
         payload["cpap_pressure"] = int(cpap_pressure)
         payload["breathing_rate_bpm"] = float(breathing_rate_bpm)
         payload["apnea_count"] = int(apnea_count)
-        payload["plot_path"] = plot_path
+        payload["flow_plot_image"] = encode_image_to_base64(plot_path)
 
     return payload
+
+
+def encode_image_to_base64(image_path):
+    with open(image_path, "rb") as image_file:
+        encoded_bytes = base64.b64encode(image_file.read())
+    return encoded_bytes.decode("utf-8")
 
 
 def upload_patient_data(server_url, payload):
