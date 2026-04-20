@@ -91,7 +91,7 @@ class SecondWindow:
                           text="Apnea Events: "
                           ).grid(row=7, column=1)
                 style = ttk.Style()
-                style.configure("Red.TLabel", foreground="red")     
+                style.configure("Red.TLabel", foreground="red")
                 ttk.Label(self.win,
                           text=str(apnea_count),
                           style="Red.TLabel",
@@ -99,7 +99,7 @@ class SecondWindow:
             else:
                 ttk.Label(self.win,
                           text="Apnea Events: "
-                          ).grid(row=7, column=1) 
+                          ).grid(row=7, column=1)
                 ttk.Label(self.win,
                           text=str(apnea_count),
                           ).grid(row=7, column=2)
