@@ -28,7 +28,7 @@ def analyze_cpap_file(filename):
 
     Returns:
         dict: Dictionary containing breathing rate in breaths per minute,
-        apnea count, and the file path to the saved flow-versus-time plot.
+        apnea count, and the file path to the saved flow-versus-time plot.c
     """
     time_s, flow = flow_vs_time(filename)
 
