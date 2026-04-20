@@ -1,7 +1,8 @@
 from flow_time_calculation import (
-    adc_to_pressure, 
-    venturi_flow_rate, 
-    flow_vs_time)
+    adc_to_pressure,
+    venturi_flow_rate,
+    flow_vs_time,
+)
 from metrics_calculation import (
     calculate_duration,
     calculate_breath_times,
@@ -9,7 +10,9 @@ from metrics_calculation import (
     calculate_breath_rate_bpm,
     calculate_apnea_count,
 )
+
 import matplotlib.pyplot as plt
+
 
 def analyze_cpap_file(filename):
     time_s, flow = flow_vs_time(filename)
@@ -33,5 +36,5 @@ def analyze_cpap_file(filename):
     return {
         "breathing_rate_bpm": breathing_rate_bpm,
         "apnea_count": apnea_count,
-        "plot_path": plot_path
+        "plot_path": plot_path,
     }
