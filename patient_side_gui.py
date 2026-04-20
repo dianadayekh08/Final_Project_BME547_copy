@@ -1,8 +1,10 @@
 import tkinter as tk
 from tkinter import filedialog
-from cpap_interface_analysis import analyze_cpap_file
+
 from PIL import Image, ImageTk
-import matplotlib.pyplot as plt
+
+from cpap_interface_analysis import analyze_cpap_file
+
 
 class PatientSideGUI:
     def __init__(self, root):
@@ -56,9 +58,11 @@ class PatientSideGUI:
             row=4, column=0, columnspan=2, padx=10, pady=5
         )
 
-        tk.Button(self.root, text="Select & Analyze a CPAP File", command=self.select_cpap_file).grid(
-            row=5, column=0, columnspan=2, padx=10, pady=5
-        )
+        tk.Button(
+            self.root,
+            text="Select & Analyze a CPAP File",
+            command=self.select_cpap_file
+        ).grid(row=5, column=0, columnspan=2, padx=10, pady=5)
 
         tk.Label(
             self.root,
@@ -101,12 +105,13 @@ class PatientSideGUI:
             return False
 
         if pressure_value < 4 or pressure_value > 25:
-            self.cpap_message_var.set("CPAP pressure must be between 4 and 25.")
+            self.cpap_message_var.set(
+                "CPAP pressure must be between 4 and 25."
+            )
             return False
 
         self.cpap_message_var.set("")
         return True
-
 
     def select_cpap_file(self):
         file_path = filedialog.askopenfilename()
@@ -124,15 +129,15 @@ class PatientSideGUI:
             self.apnea_count_label.config(fg="red")
         else:
             self.apnea_count_label.config(fg="black")
-        
-        self.display_flow_plot(results["plot_path"])
 
+        self.display_flow_plot(results["plot_path"])
 
     def display_flow_plot(self, plot_path):
         image = Image.open(plot_path)
         image = image.resize((500, 320))
         self.flow_plot_image = ImageTk.PhotoImage(image)
         self.flow_plot_label.config(image=self.flow_plot_image)
+
 
 def main():
     root = tk.Tk()
