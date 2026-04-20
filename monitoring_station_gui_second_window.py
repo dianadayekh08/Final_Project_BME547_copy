@@ -29,6 +29,12 @@ def load_from_base64(b64_string):
     return ImageTk.PhotoImage(image)
 
 
+def resize_keep_aspect_pil(img, max_width):
+    scale = max_width / img.width
+    new_size = (int(img.width * scale), int(img.height * scale))
+    return img.resize(new_size, Image.Resampling.LANCZOS)
+
+
 class SecondWindow:
 
     def __init__(self, patient_room):
@@ -61,8 +67,8 @@ class SecondWindow:
                   text=name,
                   ).grid(row=4, column=2)
 
-        latest_cpap = patient_data["cpap_records"][-1]
-        latest_cpap_pressure = latest_cpap["cpap_pressure"]
+        latest_cpap_record = patient_data["cpap_records"][-1]
+        latest_cpap_pressure = patient_data["cpap_pressure"]
         ttk.Label(self.win,
                   text="Latest recorded CPAP pressure: "
                   ).grid(row=5, column=1)
@@ -73,7 +79,7 @@ class SecondWindow:
         self.cpap_value_label.grid(row=5, column=2)
 
         try:
-            breathing_rate = latest_cpap["breathing_rate_bpm"]
+            breathing_rate = latest_cpap_record["breathing_rate_bpm"]
             ttk.Label(self.win,
                       text="Breathing rate: "
                       ).grid(row=6, column=1)
@@ -84,7 +90,7 @@ class SecondWindow:
             pass
 
         try:
-            apnea_count = latest_cpap["apnea_count"]
+            apnea_count = latest_cpap_record["apnea_count"]
 
             if apnea_count >= 2:
                 ttk.Label(self.win,
@@ -107,7 +113,7 @@ class SecondWindow:
             pass
 
         try:
-            time_recorded = latest_cpap["timestamp"]
+            time_recorded = latest_cpap_record["timestamp"]
             dt = datetime.fromisoformat(time_recorded)
             time_formatted = dt.strftime("%B {day}, %Y at %I:%M %p"
                                          ).format(day=dt.day)
@@ -119,7 +125,7 @@ class SecondWindow:
             pass
 
         try:
-            graph_base64_string = latest_cpap["flow_image"]
+            graph_base64_string = latest_cpap_record["flow_image"]
             graph = load_from_base64(graph_base64_string)
 
             graph_label = ttk.Label(self.win, image=graph)
