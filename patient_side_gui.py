@@ -8,6 +8,18 @@ from cpap_interface_analysis import analyze_cpap_file
 
 class PatientSideGUI:
     def __init__(self, root):
+        """Initialize the patient-side GUI application.
+
+        This constructor stores the root Tkinter window, sets the GUI window
+        title, initializes all Tkinter string variables used to collect and
+        display patient and CPAP information, and creates placeholders for the
+        selected file path and flow plot image. It then calls the GUI-building
+        helper method to create and arrange all widgets in the application
+        window.
+
+        Args:
+            root (tk.Tk): Root Tkinter window for the GUI application.
+        """
         self.root = root
         self.root.title("Patient-Side GUI Client")
 
@@ -26,6 +38,15 @@ class PatientSideGUI:
         self.build_gui()
 
     def build_gui(self):
+        """This helper method creates the labels, entry boxes, button, and
+        result display areas used in the patient-side GUI. It also places each
+        widget in the window using the grid layout so the patient information,
+        CPAP inputs, calculated results, and plot area appear in the correct
+        positions.
+
+        Returns:
+            None
+        """
         tk.Label(self.root, text="Patient Name:").grid(
             row=0, column=0, padx=10, pady=5, sticky="e"
         )
@@ -94,6 +115,15 @@ class PatientSideGUI:
         )
 
     def validate_cpap_pressure(self):
+        """This helper method gets the CPAP pressure entered by the user and
+        checks that it is not empty, can be converted to an integer, and is
+        within the allowed range of 4 to 25 cmH2O. If the input is invalid,
+        it updates the GUI message with an error message. If the input is
+        valid, it clears the message.
+
+        Returns:
+            bool: True if the CPAP pressure is valid and False otherwise.
+        """
         pressure_text = self.cpap_pressure_var.get().strip()
         if pressure_text == "":
             self.cpap_message_var.set("CPAP pressure is required.")
@@ -114,6 +144,17 @@ class PatientSideGUI:
         return True
 
     def select_cpap_file(self):
+        """This helper method opens a file dialog so the user can choose a CPAP
+        data file. If a file is selected, the method saves the file path,
+        calls the CPAP analysis helper function, and updates the GUI with the
+        breathing rate, apnea count results and flow vs time curve. It also
+        changes the apnea count text color to red if the apnea count is 2 or
+        more and black otherwise (default gui color). Finally, it displays
+        the saved flow-versus-time plot in the GUI.
+
+        Returns:
+            None
+        """
         file_path = filedialog.askopenfilename()
         if not file_path:
             return
@@ -133,6 +174,16 @@ class PatientSideGUI:
         self.display_flow_plot(results["plot_path"])
 
     def display_flow_plot(self, plot_path):
+        """This helper method opens the saved plot image, resizes it to fit the
+        GUI window, converts it to a format Tkinter can display, and updates
+        the plot label with the image.
+
+        Args:
+            plot_path (str): Path to the saved flow-versus-time plot image.
+
+        Returns:
+            None
+        """
         image = Image.open(plot_path)
         image = image.resize((500, 320))
         self.flow_plot_image = ImageTk.PhotoImage(image)
