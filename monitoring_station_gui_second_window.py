@@ -91,7 +91,7 @@ class SecondWindow:
                           text="Apnea Events: "
                           ).grid(row=7, column=1)
                 style = ttk.Style()
-                style.configure("Red.TLabel", foreground="red")            
+                style.configure("Red.TLabel", foreground="red")     
                 ttk.Label(self.win,
                           text=str(apnea_count),
                           style="Red.TLabel",
@@ -99,7 +99,7 @@ class SecondWindow:
             else:
                 ttk.Label(self.win,
                           text="Apnea Events: "
-                          ).grid(row=7, column=1)         
+                          ).grid(row=7, column=1) 
                 ttk.Label(self.win,
                           text=str(apnea_count),
                           ).grid(row=7, column=2)
@@ -109,10 +109,11 @@ class SecondWindow:
         try:
             time_recorded = latest_cpap["timestamp"]
             dt = datetime.fromisoformat(time_recorded)
-            time_formatted = dt.strftime("%B {day}, %Y at %I:%M %p").format(day=dt.day)
-            self.time_label =  ttk.Label(self.win,
-                                         text="Data as of "+time_formatted
-                                         ).grid(row=8, column=1, columnspan=2)
+            time_formatted = dt.strftime("%B {day}, %Y at %I:%M %p"
+                                         ).format(day=dt.day)
+            self.time_label = ttk.Label(self.win,
+                                        text="Data as of "+time_formatted
+                                        ).grid(row=8, column=1, columnspan=2)
 
         except KeyError:
             pass
@@ -136,7 +137,7 @@ class SecondWindow:
         update_button = ttk.Button(self.win,
                                    text="Update CPAP Pressure",
                                    command=self.update_cpap_pressure)
-        update_button.grid(row=9, column=1, columnspan=2)    
+        update_button.grid(row=9, column=1, columnspan=2)
 
     def close_cmd(self):
         self.win.destroy()
@@ -212,12 +213,13 @@ class SecondWindow:
             now = datetime.now()
             time_formatted = now.strftime("%B {day}, %Y at %I:%M %p"
                                           ).format(day=now.day)
-            self.time_label =  ttk.Label(self.win,
-                                         text="Data as of "+time_formatted
-                                         ).grid(row=8, column=1, columnspan=2)
+            self.time_label = ttk.Label(self.win,
+                                        text="Data as of "+time_formatted
+                                        ).grid(row=8, column=1, columnspan=2)
         except AttributeError:
             now = datetime.now()
-            time_formatted = now.strftime("%B {day}, %Y at %I:%M %p").format(day=now.day)
-            self.time_label =  ttk.Label(self.win,
-                                         text="Data as of "+time_formatted
-                                         ).grid(row=8, column=1, columnspan=2)
+            time_formatted = now.strftime("%B {day}, %Y at %I:%M %p"
+                                          ).format(day=now.day)
+            self.time_label = ttk.Label(self.win,
+                                        text="Data as of "+time_formatted
+                                        ).grid(row=8, column=1, columnspan=2)
