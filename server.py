@@ -35,5 +35,26 @@ def get_rooms():
 
     return jsonify(room_numbers)
 
+@app.route("/monitoring_station/room/<room>/patient", methods=["GET"])
+def get_patient(room):
+    patient_data = collection.find_one({"room_number": str(room)}, {"_id": 0})
+    return jsonify(patient_data if patient_data else {})
+
+
+@app.route("/monitoring_station/room/<room>/times", methods=["GET"])
+def get_times(room):
+    patient_data = collection.find_one({"room_number": str(room)})
+
+    if not patient_data or "cpap_records" not in patient_data:
+        return jsonify([])
+
+    times = [
+        entry["timestamp"]
+        for entry in patient_data["cpap_records"]
+        if "timestamp" in entry
+    ]
+
+    return jsonify(times)
+
 if __name__ == "__main__":
     app.run()
