@@ -200,7 +200,6 @@ class SecondWindow:
             time1 = patient_data["timestamp"]
             time2 = convert_datestring_to_iso_string(chosen)
 
-            print(time1)
             self.open_third_window(rm_nmbr, time1, time2)
             popup.destroy()
 
