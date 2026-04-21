@@ -235,6 +235,7 @@ class PatientSideGUI:
         except Exception as error:
             self.cpap_message_var.set(f"Upload failed: {error}")
 
+
 def main():
     root = tk.Tk()
     PatientSideGUI(root)
