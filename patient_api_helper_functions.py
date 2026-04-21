@@ -45,3 +45,9 @@ def upload_patient_data(server_url, payload):
     response = requests.post(server_url, json=payload, timeout=10)
     response.raise_for_status()
     return response.json()
+
+
+def get_commanded_pressure(server_url):
+    response = requests.get(server_url, timeout=10)
+    response.raise_for_status()
+    return response.json()
