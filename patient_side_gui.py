@@ -67,16 +67,17 @@ class PatientSideGUI:
         tk.Label(self.root, text="MRN:").grid(
             row=1, column=0, padx=10, pady=5, sticky="e"
         )
-        tk.Entry(self.root, textvariable=self.mrn_var).grid(
-            row=1, column=1, padx=10, pady=5
-        )
+        self.mrn_entry = tk.Entry(self.root, textvariable=self.mrn_var)
+        self.mrn_entry.grid(row=1, column=1, padx=10, pady=5)
 
         tk.Label(self.root, text="Room Number:").grid(
             row=2, column=0, padx=10, pady=5, sticky="e"
         )
-        tk.Entry(self.root, textvariable=self.room_number_var).grid(
-            row=2, column=1, padx=10, pady=5
+        self.room_number_entry = tk.Entry(
+            self.root,
+            textvariable=self.room_number_var,
         )
+        self.room_number_entry.grid(row=2, column=1, padx=10, pady=5)
 
         tk.Label(self.root, text="CPAP Pressure (cmH2O):").grid(
             row=3, column=0, padx=10, pady=5, sticky="e"
