@@ -6,40 +6,10 @@ from tkinter import messagebox
 from pymongo import MongoClient
 from datetime import datetime
 from monitoring_station_gui_second_window import SecondWindow
-
-app = Flask(__name__)
-
-uri_first_half = "mongodb+srv://dianadayekh08_db_user:UkfQ13E8EKMIKq4k"
-uri_second_half = "@clusterbme574.ef8ljzx.mongodb.net/?appName=ClusterBME574"
-uri = uri_first_half + uri_second_half
-
-client = MongoClient(uri)
-client.admin.command('ping')
-
-db = client["547FinalProject"]
-collection = db["patients"]
-
-
-def encode_file_to_base64(filepath):
-    with open(filepath, "rb") as f:
-        return base64.b64encode(f.read()).decode("utf-8")
-
-def retrieve_occupied_rooms():
-    room_numbers = []
-    entries = collection.find()
-    for entry in entries:
-        try:
-            if int(entry["room_number"]) not in room_numbers:
-                room_numbers += [int(entry["room_number"])]
-        except KeyError:
-            pass
-
-    if len(room_numbers) == 0:
-        return None
-    else:
-        print(room_numbers)
-        return room_numbers
-
+from monitoring_station_helper_functions import (
+    encode_file_to_base64,
+    retrieve_occupied_rooms
+)
 
 def main_window():
 
@@ -95,28 +65,4 @@ def main_window():
 
 
 if __name__ == "__main__":
-    encoded_image_1 = encode_file_to_base64("test_file.png")
-    encoded_image_2 = encode_file_to_base64("test_file2.png")
-
-    patient_data = {
-        "mrn": "123456",
-        "patient_name": "Jane Doe",
-        "room_number": "21",
-        "cpap_pressure": 10,
-        "cpap_records": [
-            {
-                "timestamp": "2026-04-07T10:30:00",
-                "breathing_rate_bpm": 14,
-                "apnea_count": 1,
-                "flow_image": encoded_image_1
-            },
-            {
-                "timestamp": "2026-04-07T11:15:00",
-                "breathing_rate_bpm": 13,
-                "apnea_count": 3,
-                "flow_image": encoded_image_2
-            }
-        ]
-    }
-    result = collection.insert_one(patient_data)
     main_window()
