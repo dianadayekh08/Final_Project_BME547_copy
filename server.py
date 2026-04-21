@@ -56,5 +56,24 @@ def get_times(room):
 
     return jsonify(times)
 
+
+@app.route("/monitoring_station/room/<room>/image/<timestamp>", methods=["GET"])
+def get_image(room, timestamp):
+    result = collection.find_one(
+        {
+            "room_number": str(room),
+            "cpap_records.timestamp": timestamp
+        },
+        {
+            "cpap_records.$": 1,
+            "_id": 0
+        }
+    )
+
+    if not result:
+        return jsonify({})
+
+    return jsonify(result["cpap_records"][0])
+
 if __name__ == "__main__":
     app.run()
