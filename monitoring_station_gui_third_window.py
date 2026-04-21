@@ -45,6 +45,11 @@ def load_resized_from_base64(b64_string, root):
     img = resize_keep_aspect_pil(img, max_width)
     return ImageTk.PhotoImage(img)
 
+def convert_iso_string_to_datestring(iso_str):
+    dt = datetime.strptime(iso_str, "%Y-%m-%dT%H:%M:%S")
+    day = dt.day
+    return dt.strftime(f"%B {day}, %Y at %I:%M:%S %p")
+
 class ThirdWindow:
 
     def __init__(self, room_number, time1, time2):
@@ -60,15 +65,18 @@ class ThirdWindow:
         self.img1 = load_resized_from_base64(b64_img1, self.win)
         self.img2 = load_resized_from_base64(b64_img2, self.win)
 
-        label1 = ttk.Label(self.win, image=self.img1)
-        label1.grid(row=0, column=0, padx=10, pady=10)
+        img1_label = "Graph from " + convert_iso_string_to_datestring(time1)
+        img2_label = "Graph from " + convert_iso_string_to_datestring(time2)
+        ttk.Label(self.win, text=img1_label
+                  ).grid(row=0, column=0, padx=10, pady=5)
+        ttk.Label(self.win, text=img2_label
+                  ).grid(row=0, column=1, padx=10, pady=5)
 
-        label2 = ttk.Label(self.win, image=self.img2)
-        label2.grid(row=0, column=1, padx=10, pady=10)
+        ttk.Label(self.win, image=self.img1).grid(row=1, column=0, padx=10, pady=10)
+        ttk.Label(self.win, image=self.img2).grid(row=1, column=1, padx=10, pady=10)
 
         ttk.Button(self.win, text="Close",
-                   command=self.close_cmd).grid(row=1, column=0, columnspan=2)
-        
+                   command=self.close_cmd).grid(row=3, column=0, columnspan=2, pady=10)
 
     def close_cmd(self):
         self.win.destroy()
