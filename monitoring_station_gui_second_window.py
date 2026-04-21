@@ -132,8 +132,10 @@ class SecondWindow:
             pass
 
         try:
-            graph_base64_string = latest_cpap_record["flow_image"]
-            graph = load_from_base64(graph_base64_string)
+            graph = load_resized_from_base64(
+                latest_cpap_record["flow_image"],
+                self.win
+            )
 
             graph_label = ttk.Label(self.win, image=graph)
             graph_label.image = graph
