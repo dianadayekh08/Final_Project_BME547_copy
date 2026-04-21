@@ -36,28 +36,33 @@ class ThirdWindow:
         ttk.Label(self.win, text=img2_label
                   ).grid(row=0, column=1, padx=10, pady=5)
 
-        ttk.Label(self.win, image=self.img1).grid(row=1, column=0, padx=10, pady=10)
-        ttk.Label(self.win, image=self.img2).grid(row=1, column=1, padx=10, pady=10)
-
+        ttk.Label(self.win, image=self.img1
+                  ).grid(row=1, column=0, padx=10, pady=10)
+        ttk.Label(self.win, image=self.img2
+                  ).grid(row=1, column=1, padx=10, pady=10)
+        
+        formatted_time1 = convert_iso_string_to_datestring(time1) 
         ttk.Button(
             self.win,
-            text=f"Download graph from {convert_iso_string_to_datestring(time1)}",
+            text=f"Download graph from {formatted_time1}",
             command=lambda: self.download_image(b64_img1, time1)
         ).grid(row=2, column=0, padx=10, pady=5)
 
+        formatted_time2 = convert_iso_string_to_datestring(time2)
         ttk.Button(
             self.win,
-            text=f"Download graph from {convert_iso_string_to_datestring(time2)}",
+            text=f"Download graph from {formatted_time2}",
             command=lambda: self.download_image(b64_img2, time2)
         ).grid(row=2, column=1, padx=10, pady=5)
 
         ttk.Button(self.win, text="Close",
-                   command=self.close_cmd).grid(row=3, column=0, columnspan=2, pady=10)
-        
+                   command=self.close_cmd
+                   ).grid(row=3, column=0, columnspan=2, pady=10)
+
     def download_image(self, b64_string, timestamp):
         file_path = filedialog.asksaveasfilename(
             defaultextension=".png",
-            initialfile=f"graph_{timestamp.replace(':','-')}.png",
+            initialfile=f"graph_{timestamp.replace(':', '-')}.png",
             filetypes=[("PNG files", "*.png"), ("All files", "*.*")]
         )
 
@@ -66,7 +71,7 @@ class ThirdWindow:
 
         image_bytes = base64.b64decode(b64_string)
         with open(file_path, "wb") as f:
-            f.write(image_bytes)        
+            f.write(image_bytes)
 
     def close_cmd(self):
         self.win.destroy()
