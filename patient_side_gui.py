@@ -208,6 +208,33 @@ class PatientSideGUI:
         self.flow_plot_label.config(image=self.flow_plot_image)
 
 
+    def upload_to_server(self):
+        mrn = self.mrn_var.get().strip()
+        room_number = self.room_number_var.get().strip()
+
+        if mrn == "" or room_number == "":
+            self.cpap_message_var.set("MRN and room number are required.")
+            return
+
+        payload = build_patient_payload(
+            mrn=mrn,
+            room_number=room_number,
+            patient_name=self.patient_name_var.get().strip(),
+            cpap_pressure=self.cpap_pressure_var.get().strip(),
+            breathing_rate_bpm=self.current_breathing_rate_bpm,
+            apnea_count=self.current_apnea_count,
+            plot_path=self.current_plot_path,
+        )
+
+        try:
+            upload_patient_data(
+                "http://vcm-52565.vm.duke.edu:5000/upload_patient_data",
+                payload
+            )
+            self.cpap_message_var.set("Upload successful.")
+        except Exception as error:
+            self.cpap_message_var.set(f"Upload failed: {error}")
+
 def main():
     root = tk.Tk()
     PatientSideGUI(root)
