@@ -30,7 +30,11 @@ def retrieve_data_entry_times(patient_room):
         times = []
         for entry in cpap_data:
             try:
-                times += [cpap_data["timestamp"]]
+                time_recorded = entry["timestamp"]
+                dt = datetime.fromisoformat(time_recorded)
+                time_formatted = dt.strftime("%B {day}, %Y at %I:%M %p"
+                                            ).format(day=dt.day)
+                times += [time_formatted]
             except KeyError:
                 pass
         if len(times) == 0:
@@ -162,7 +166,7 @@ class SecondWindow:
             compare_button = ttk.Button(
                 self.win,
                 text="Compare with another graph",
-                command=self.open_compare_popup
+                command=self.open_compare_popup(patient_room)
             )
             compare_button.grid(row=9, column=4)
             
@@ -182,13 +186,13 @@ class SecondWindow:
     def close_cmd(self):
         self.win.destroy()
 
-    def open_compare_popup(self):
+    def open_compare_popup(self, patient_room):
         popup = tk.Toplevel(self.win)
         popup.title("Compare Graphs")
         popup.geometry("300x150")
 
         ttk.Label(popup, text="Select a graph to compare:").pack(pady=10)
-        options = ["option 1", "option 2"]
+        options = retrieve_data_entry_times(patient_room)
 
         selected = tk.StringVar()
 
