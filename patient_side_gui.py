@@ -175,6 +175,10 @@ class PatientSideGUI:
         self.selected_file_path = file_path
         results = analyze_cpap_file(file_path)
 
+        self.current_breathing_rate_bpm = results["breathing_rate_bpm"]
+        self.current_apnea_count = results["apnea_count"]
+        self.current_plot_path = results["plot_path"]
+
         self.breathing_rate_var.set(
             f"{results['breathing_rate_bpm']:.2f}"
         )
