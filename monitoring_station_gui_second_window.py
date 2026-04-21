@@ -8,72 +8,13 @@ import io
 from PIL import Image, ImageTk
 from tkinter import filedialog
 from monitoring_station_gui_third_window import ThirdWindow
-
-uri_first_half = "mongodb+srv://dianadayekh08_db_user:UkfQ13E8EKMIKq4k"
-uri_second_half = "@clusterbme574.ef8ljzx.mongodb.net/?appName=ClusterBME574"
-uri = uri_first_half + uri_second_half
-
-client = MongoClient(uri)
-client.admin.command('ping')
-
-db = client["547FinalProject"]
-collection = db["patients"]
-
-
-def retrieve_patient_data(patient_room):
-    patient_data = collection.find_one({"room_number": str(patient_room)})
-    return patient_data
-
-
-def convert_datestring_to_iso_string(date_str):
-    dt = datetime.strptime(date_str, "%B %d, %Y at %I:%M:%S %p")
-    return dt.strftime("%Y-%m-%dT%H:%M:%S")
-
-
-def convert_iso_string_to_datestring(iso_str):
-    dt = datetime.strptime(iso_str, "%Y-%m-%dT%H:%M:%S")
-    day = dt.day
-    return dt.strftime(f"%B {day}, %Y at %I:%M:%S %p")
-
-
-def retrieve_data_entry_times(patient_room):
-    patient_data = retrieve_patient_data(patient_room)
-    try:
-        cpap_data = patient_data["cpap_records"]
-        times = []
-        for entry in cpap_data:
-            try:
-                time_recorded = entry["timestamp"]
-                time_formatted = convert_iso_string_to_datestring(time_recorded)
-                times += [time_formatted]
-            except KeyError:
-                pass
-        if len(times) == 0:
-            return None
-        else:
-            return times
-    except KeyError:
-        return None
-
-
-def load_from_base64(b64_string):
-    image_bytes = base64.b64decode(b64_string)
-    image = Image.open(io.BytesIO(image_bytes))
-    return ImageTk.PhotoImage(image)
-
-
-def resize_keep_aspect_pil(img, max_width):
-    scale = max_width / img.width
-    new_size = (int(img.width * scale), int(img.height * scale))
-    return img.resize(new_size, Image.Resampling.LANCZOS)
-
-
-def load_resized_from_base64(b64_string, root):
-    image_bytes = base64.b64decode(b64_string)
-    img = Image.open(io.BytesIO(image_bytes))
-    max_width = root.winfo_screenwidth() // 3
-    img = resize_keep_aspect_pil(img, max_width)
-    return ImageTk.PhotoImage(img)
+from monitoring_station_helper_functions import (
+    retrieve_patient_data,
+    convert_datestring_to_iso_string,
+    convert_iso_string_to_datestring,
+    retrieve_data_entry_times,
+    load_resized_from_base64
+)
 
 
 class SecondWindow:
@@ -259,6 +200,7 @@ class SecondWindow:
             time1 = patient_data["timestamp"]
             time2 = convert_datestring_to_iso_string(chosen)
 
+            print(time1)
             self.open_third_window(rm_nmbr, time1, time2)
             popup.destroy()
 
