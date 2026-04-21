@@ -1,6 +1,7 @@
 # =========================
 # DIANA'S SECTION
 # =========================
+from patient_server_helper_functions import process_patient_upload
 from flask import Flask, jsonify, request
 from pymongo import MongoClient
 import os
@@ -39,7 +40,12 @@ def upload_patient_data_route():
 
     return jsonify({"message": "Upload received successfully."}), 200
 
-
+commanded_pressures = {}
+@app.route("/get_commanded_pressure/<room_number>", methods=["GET"])
+def get_commanded_pressure_route(room_number):
+    commanded_pressure = commanded_pressures.get(room_number)
+    return jsonify({"commanded_pressure": commanded_pressure}), 200
+    
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=5050, debug=True)
 # =========================
