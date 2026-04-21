@@ -1,7 +1,33 @@
 # =========================
 # DIANA'S SECTION
 # =========================
+from flask import Flask, jsonify, request
 
+app = Flask(__name__)
+
+
+@app.route("/upload_patient_data", methods=["POST"])
+def upload_patient_data_route():
+    in_data = request.get_json()
+
+    if in_data is None:
+        return jsonify({"message": "No JSON data received."}), 400
+
+    if (
+        in_data.get("patient_mrn") is None
+        or in_data.get("room_number") is None
+    ):
+        return jsonify(
+            {"message": "patient_mrn and room_number are required."}
+        ), 400
+
+    print(in_data)
+
+    return jsonify({"message": "Upload received successfully."}), 200
+
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000, debug=True)
 
 # =========================
 # ELLA'S SECTION
