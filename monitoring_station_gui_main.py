@@ -1,48 +1,31 @@
 from flask import Flask, request, jsonify
 import tkinter as tk
+import base64
 from tkinter import ttk
 from tkinter import messagebox
 from pymongo import MongoClient
+from datetime import datetime
 from monitoring_station_gui_second_window import SecondWindow
-
-app = Flask(__name__)
-
-uri_first_half = "mongodb+srv://dianadayekh08_db_user:UkfQ13E8EKMIKq4k"
-uri_second_half = "@clusterbme574.ef8ljzx.mongodb.net/?appName=ClusterBME574"
-uri = uri_first_half + uri_second_half
-
-client = MongoClient(uri)
-client.admin.command('ping')
-
-db = client["547FinalProject"]
-collection = db["patients"]
-
-
-def retrieve_occupied_rooms():
-    room_numbers = []
-    entries = collection.find()
-    for entry in entries:
-        try:
-            if int(entry["room_number"]) not in room_numbers:
-                room_numbers += [int(entry["room_number"])]
-        except KeyError:
-            pass
-
-    if len(room_numbers) == 0:
-        return None
-    else:
-        print(room_numbers)
-        return room_numbers
+from monitoring_station_helper_functions import (
+    encode_file_to_base64,
+    retrieve_occupied_rooms
+)
 
 
 def main_window():
+
+    sec_win = None
 
     def exit_bttn_cmmd():
         root.destroy()
 
     def open_second():
-        patient_room = room_value.get()
         nonlocal sec_win
+
+        if sec_win is not None and sec_win.win.winfo_exists():
+            sec_win.win.destroy()
+
+        patient_room = room_value.get()
         sec_win = SecondWindow(patient_room)
 
     def enable_room_number_enter_bttn(event):

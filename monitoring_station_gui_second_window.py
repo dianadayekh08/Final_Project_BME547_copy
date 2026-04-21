@@ -6,27 +6,15 @@ from datetime import datetime
 import base64
 import io
 from PIL import Image, ImageTk
-
-uri_first_half = "mongodb+srv://dianadayekh08_db_user:UkfQ13E8EKMIKq4k"
-uri_second_half = "@clusterbme574.ef8ljzx.mongodb.net/?appName=ClusterBME574"
-uri = uri_first_half + uri_second_half
-
-client = MongoClient(uri)
-client.admin.command('ping')
-
-db = client["547FinalProject"]
-collection = db["patients"]
-
-
-def retrieve_patient_data(patient_room):
-    patient_data = collection.find_one({"room_number": str(patient_room)})
-    return patient_data
-
-
-def load_from_base64(b64_string):
-    image_bytes = base64.b64decode(b64_string)
-    image = Image.open(io.BytesIO(image_bytes))
-    return ImageTk.PhotoImage(image)
+from tkinter import filedialog
+from monitoring_station_gui_third_window import ThirdWindow
+from monitoring_station_helper_functions import (
+    retrieve_patient_data,
+    convert_datestring_to_iso_string,
+    convert_iso_string_to_datestring,
+    retrieve_data_entry_times,
+    load_resized_from_base64
+)
 
 
 class SecondWindow:
@@ -34,6 +22,8 @@ class SecondWindow:
     def __init__(self, patient_room):
         self.win = tk.Toplevel()
         self.win.title("Second Window")
+
+        self.patient_room = patient_room
 
         room_label = "Room: "
         ttk.Label(self.win,
@@ -61,8 +51,8 @@ class SecondWindow:
                   text=name,
                   ).grid(row=4, column=2)
 
-        latest_cpap = patient_data["cpap_records"][-1]
-        latest_cpap_pressure = latest_cpap["cpap_pressure"]
+        latest_cpap_record = patient_data["cpap_records"][-1]
+        latest_cpap_pressure = patient_data["cpap_pressure"]
         ttk.Label(self.win,
                   text="Latest recorded CPAP pressure: "
                   ).grid(row=5, column=1)
@@ -73,7 +63,7 @@ class SecondWindow:
         self.cpap_value_label.grid(row=5, column=2)
 
         try:
-            breathing_rate = latest_cpap["breathing_rate_bpm"]
+            breathing_rate = latest_cpap_record["breathing_rate_bpm"]
             ttk.Label(self.win,
                       text="Breathing rate: "
                       ).grid(row=6, column=1)
@@ -84,7 +74,7 @@ class SecondWindow:
             pass
 
         try:
-            apnea_count = latest_cpap["apnea_count"]
+            apnea_count = latest_cpap_record["apnea_count"]
 
             if apnea_count >= 2:
                 ttk.Label(self.win,
@@ -107,10 +97,8 @@ class SecondWindow:
             pass
 
         try:
-            time_recorded = latest_cpap["timestamp"]
-            dt = datetime.fromisoformat(time_recorded)
-            time_formatted = dt.strftime("%B {day}, %Y at %I:%M %p"
-                                         ).format(day=dt.day)
+            time_recorded = latest_cpap_record["timestamp"]
+            time_formatted = convert_iso_string_to_datestring(time_recorded)
             self.time_label = ttk.Label(self.win,
                                         text="Data as of "+time_formatted
                                         ).grid(row=8, column=1, columnspan=2)
@@ -119,12 +107,30 @@ class SecondWindow:
             pass
 
         try:
-            graph_base64_string = latest_cpap["flow_image"]
-            graph = load_from_base64(graph_base64_string)
+            graph = load_resized_from_base64(
+                latest_cpap_record["flow_image"],
+                self.win
+            )
 
             graph_label = ttk.Label(self.win, image=graph)
             graph_label.image = graph
             graph_label.grid(row=2, column=3, rowspan=6, columnspan=2)
+
+            save_button = ttk.Button(
+                self.win,
+                text="Save Image",
+                command=lambda: self.download_image(
+                    latest_cpap_record["flow_image"]
+                    )
+            )
+
+            save_button.grid(row=9, column=3)
+            compare_button = ttk.Button(
+                self.win,
+                text="Compare with another graph",
+                command=self.open_compare_popup
+            )
+            compare_button.grid(row=9, column=4)
 
         except KeyError:
             pass
@@ -141,6 +147,67 @@ class SecondWindow:
 
     def close_cmd(self):
         self.win.destroy()
+
+    def open_compare_popup(self):
+        popup = tk.Toplevel(self.win)
+        popup.title("Compare Graphs")
+        popup.geometry("300x150")
+
+        ttk.Label(popup, text="Select a graph to compare:").pack(pady=10)
+        room = self.patient_room
+        options = retrieve_data_entry_times(room)
+
+        selected = tk.StringVar()
+
+        dropdown = ttk.Combobox(
+            popup,
+            textvariable=selected,
+            values=options,
+            state="readonly"
+        )
+        dropdown.pack(pady=5)
+
+        download_var = tk.BooleanVar(master=popup,
+                                     value=False)
+
+        download_check = ttk.Checkbutton(
+            popup,
+            text="Download?",
+            variable=download_var,
+            onvalue=True,
+            offvalue=False
+            )
+
+        download_check.pack(pady=5)
+
+        def compare_action():
+            chosen = selected.get()
+
+            if download_var.get():
+                file_path = filedialog.asksaveasfilename(
+                    title="Save Graph As",
+                    defaultextension=".png",
+                    filetypes=[("PNG Image", "*.png"), ("All Files", "*.*")]
+                )
+
+                if file_path:
+                    img = self.get_image_from_selection(chosen)
+                    img.save(file_path)
+
+            rm_nmbr = self.patient_room
+            patient_data = retrieve_patient_data(rm_nmbr)["cpap_records"][-1]
+
+            time1 = patient_data["timestamp"]
+            time2 = convert_datestring_to_iso_string(chosen)
+
+            self.open_third_window(rm_nmbr, time1, time2)
+            popup.destroy()
+
+        ttk.Button(
+            popup,
+            text="Compare",
+            command=compare_action
+        ).pack(pady=10)
 
     def update_cpap_pressure(self):
         current_text = self.cpap_value_label.cget("text")
@@ -208,18 +275,18 @@ class SecondWindow:
         )
         self.cpap_value_label.grid(row=5, column=2)
 
-        try:
-            self.time_label.grid_forget()
-            now = datetime.now()
-            time_formatted = now.strftime("%B {day}, %Y at %I:%M %p"
-                                          ).format(day=now.day)
-            self.time_label = ttk.Label(self.win,
-                                        text="Data as of "+time_formatted
-                                        ).grid(row=8, column=1, columnspan=2)
-        except AttributeError:
-            now = datetime.now()
-            time_formatted = now.strftime("%B {day}, %Y at %I:%M %p"
-                                          ).format(day=now.day)
-            self.time_label = ttk.Label(self.win,
-                                        text="Data as of "+time_formatted
-                                        ).grid(row=8, column=1, columnspan=2)
+    def download_image(self, b64_string):
+        file_path = filedialog.asksaveasfilename(
+            defaultextension=".png",
+            filetypes=[("PNG files", "*.png"), ("All files", "*.*")]
+        )
+
+        if not file_path:
+            return
+
+        image_bytes = base64.b64decode(b64_string)
+        with open(file_path, "wb") as f:
+            f.write(image_bytes)
+
+    def open_third_window(self, room_number, time1, time2):
+        ThirdWindow(room_number, time1, time2)
