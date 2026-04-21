@@ -7,6 +7,7 @@ import base64
 import io
 from PIL import Image, ImageTk
 from tkinter import filedialog
+import requests
 
 uri_first_half = "mongodb+srv://dianadayekh08_db_user:UkfQ13E8EKMIKq4k"
 uri_second_half = "@clusterbme574.ef8ljzx.mongodb.net/?appName=ClusterBME574"
@@ -18,6 +19,7 @@ client.admin.command('ping')
 db = client["547FinalProject"]
 collection = db["patients"]
 
+BASE_URL = "http://127.0.0.1:5000"
 
 def encode_file_to_base64(filepath):
     with open(filepath, "rb") as f:
@@ -25,19 +27,7 @@ def encode_file_to_base64(filepath):
 
 
 def retrieve_occupied_rooms():
-    room_numbers = []
-    entries = collection.find()
-    for entry in entries:
-        try:
-            if int(entry["room_number"]) not in room_numbers:
-                room_numbers += [int(entry["room_number"])]
-        except KeyError:
-            pass
-
-    if len(room_numbers) == 0:
-        return None
-    else:
-        return room_numbers
+    return requests.get(f"{BASE_URL}/monitoring_station/rooms").json()
 
 
 def retrieve_patient_data(patient_room):
