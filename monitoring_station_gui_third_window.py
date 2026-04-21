@@ -77,6 +77,20 @@ class ThirdWindow:
 
         ttk.Button(self.win, text="Close",
                    command=self.close_cmd).grid(row=3, column=0, columnspan=2, pady=10)
+        
+    def download_image(self, b64_string, timestamp):
+        file_path = filedialog.asksaveasfilename(
+            defaultextension=".png",
+            initialfile=f"graph_{timestamp.replace(':','-')}.png",
+            filetypes=[("PNG files", "*.png"), ("All files", "*.*")]
+        )
+
+        if not file_path:
+            return
+
+        image_bytes = base64.b64decode(b64_string)
+        with open(file_path, "wb") as f:
+            f.write(image_bytes)        
 
     def close_cmd(self):
         self.win.destroy()
