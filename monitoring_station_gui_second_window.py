@@ -35,6 +35,8 @@ def retrieve_data_entry_times(patient_room):
                 pass
         if len(times) == 0:
             return None
+        else:
+            return times
     except KeyError:
         return None
 
@@ -157,6 +159,13 @@ class SecondWindow:
             graph_label.image = graph
             graph_label.grid(row=2, column=3, rowspan=6, columnspan=2)
 
+            compare_button = ttk.Button(
+                self.win,
+                text="Compare with another graph",
+                command=self.open_compare_popup
+            )
+            compare_button.grid(row=9, column=4)
+            
         except KeyError:
             pass
 
@@ -172,6 +181,24 @@ class SecondWindow:
 
     def close_cmd(self):
         self.win.destroy()
+
+    def open_compare_popup(self):
+        popup = tk.Toplevel(self.win)
+        popup.title("Compare Graphs")
+        popup.geometry("300x150")
+
+        ttk.Label(popup, text="Select a graph to compare:").pack(pady=10)
+        options = ["option 1", "option 2"]
+
+        selected = tk.StringVar()
+
+        dropdown = ttk.Combobox(
+            popup,
+            textvariable=selected,
+            values=options,
+            state="readonly"
+        )
+        dropdown.pack(pady=5)
 
     def update_cpap_pressure(self):
         current_text = self.cpap_value_label.cget("text")
@@ -238,3 +265,4 @@ class SecondWindow:
             text=value + " cmH2O"
         )
         self.cpap_value_label.grid(row=5, column=2)
+
