@@ -7,10 +7,11 @@ import os
 
 app = Flask(__name__)
 
-MONGO_URI = os.getenv("MONGO_URI")
-client = MongoClient(MONGO_URI)
-db = client["547finalproject"]
-patient_collection = db["patients"]
+#MONGO_URI = os.getenv("MONGO_URI")
+#client = MongoClient(MONGO_URI)
+#db = client["547finalproject"]
+#patient_collection = db["patients"]
+
 
 @app.route("/upload_patient_data", methods=["POST"])
 def upload_patient_data_route():
@@ -27,16 +28,20 @@ def upload_patient_data_route():
             {"message": "patient_mrn and room_number are required."}
         ), 400
 
-	print(in_data)
-    
-    patient_collection.insert_one(in_data)
+    try:
+        updated_patient = process_patient_upload(in_data, patient_db)
+    except ValueError as error:
+        return jsonify({"message": str(error)}), 400
+
+    print(updated_patient)
+
+    #patient_collection.insert_one(in_data)
 
     return jsonify({"message": "Upload received successfully."}), 200
 
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=5050, debug=True)
-
 # =========================
 # ELLA'S SECTION
 # =========================
