@@ -8,10 +8,11 @@ import os
 
 app = Flask(__name__)
 
-#MONGO_URI = os.getenv("MONGO_URI")
-#client = MongoClient(MONGO_URI)
-#db = client["547finalproject"]
-#patient_collection = db["patients"]
+uri = "mongodb+srv://dianadayekh08_db_user:UkfQ13E8EKMIKq4k@clusterbme574.ef8ljzx.mongodb.net/?appName=ClusterBME574"
+client = MongoClient(uri)
+client.admin.command('ping')  # confirms connection
+db = client["547FinalProject"]
+collection = db["patients"]
 
 
 @app.route("/upload_patient_data", methods=["POST"])
@@ -40,12 +41,13 @@ def upload_patient_data_route():
 
     return jsonify({"message": "Upload received successfully."}), 200
 
+
 commanded_pressures = {}
 @app.route("/get_commanded_pressure/<room_number>", methods=["GET"])
 def get_commanded_pressure_route(room_number):
     commanded_pressure = commanded_pressures.get(room_number)
     return jsonify({"commanded_pressure": commanded_pressure}), 200
-    
+
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=5050, debug=True)
 # =========================
