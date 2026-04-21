@@ -36,7 +36,6 @@ def retrieve_occupied_rooms():
     if len(room_numbers) == 0:
         return None
     else:
-        print(room_numbers)
         return room_numbers
 
 
