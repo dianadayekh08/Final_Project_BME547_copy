@@ -25,6 +25,17 @@ def retrieve_patient_data(patient_room):
     return patient_data
 
 
+def convert_datestring_to_iso_string(date_str):
+    dt = datetime.strptime(date_str, "%B %d, %Y at %I:%M:%S %p")
+    return dt.strftime("%Y-%m-%dT%H:%M:%S")
+
+
+def convert_iso_string_to_datestring(iso_str):
+    dt = datetime.strptime(iso_str, "%Y-%m-%dT%H:%M:%S")
+    day = dt.day
+    return dt.strftime(f"%B {day}, %Y at %I:%M:%S %p")
+
+
 def retrieve_data_entry_times(patient_room):
     patient_data = retrieve_patient_data(patient_room)
     try:
@@ -33,9 +44,7 @@ def retrieve_data_entry_times(patient_room):
         for entry in cpap_data:
             try:
                 time_recorded = entry["timestamp"]
-                dt = datetime.fromisoformat(time_recorded)
-                time_formatted = dt.strftime("%B {day}, %Y at %I:%M:%S %p"
-                                            ).format(day=dt.day)
+                time_formatted = convert_iso_string_to_datestring(time_recorded)
                 times += [time_formatted]
             except KeyError:
                 pass
@@ -66,14 +75,6 @@ def load_resized_from_base64(b64_string, root):
     img = resize_keep_aspect_pil(img, max_width)
     return ImageTk.PhotoImage(img)
 
-def convert_datestring_to_iso_string(date_str):
-    dt = datetime.strptime(date_str, "%B %d, %Y at %I:%M %p")
-    return dt.strftime("%Y-%m-%dT%H:%M:%S")
-
-
-def convert_iso_string_to_datestring(iso_str):
-    dt = datetime.strptime(iso_str, "%Y-%m-%dT%H:%M:%S")
-    return dt.strftime("%B %-d, %Y at %I:%M %p")
 
 class SecondWindow:
 
@@ -156,9 +157,7 @@ class SecondWindow:
 
         try:
             time_recorded = latest_cpap_record["timestamp"]
-            dt = datetime.fromisoformat(time_recorded)
-            time_formatted = dt.strftime("%B {day}, %Y at %I:%M %p"
-                                         ).format(day=dt.day)
+            time_formatted = convert_iso_string_to_datestring(time_recorded)
             self.time_label = ttk.Label(self.win,
                                         text="Data as of "+time_formatted
                                         ).grid(row=8, column=1, columnspan=2)
@@ -176,6 +175,15 @@ class SecondWindow:
             graph_label.image = graph
             graph_label.grid(row=2, column=3, rowspan=6, columnspan=2)
 
+            save_button = ttk.Button(
+                self.win,
+                text="Save Image",
+                command=lambda: self.download_image(
+                    latest_cpap_record["flow_image"]
+                    )
+            )
+
+            save_button.grid(row=9, column=3)
             compare_button = ttk.Button(
                 self.win,
                 text="Compare with another graph",
@@ -244,8 +252,14 @@ class SecondWindow:
                 if file_path:
                     img = self.get_image_from_selection(chosen)
                     img.save(file_path)
+            
+            rm_nmbr = self.patient_room
+            patient_data = retrieve_patient_data(rm_nmbr)["cpap_records"][-1]
 
-            self.open_third_window()
+            time1 = patient_data["timestamp"]
+            time2 = convert_datestring_to_iso_string(chosen)
+
+            self.open_third_window(rm_nmbr, time1, time2)
             popup.destroy()
 
         ttk.Button(
@@ -321,6 +335,19 @@ class SecondWindow:
         )
         self.cpap_value_label.grid(row=5, column=2)
 
-    def open_third_window(self, time1, time2):
-        ThirdWindow()
+    def download_image(self, b64_string):
+        file_path = filedialog.asksaveasfilename(
+            defaultextension=".png",
+            filetypes=[("PNG files", "*.png"), ("All files", "*.*")]
+        )
+
+        if not file_path:
+            return
+
+        image_bytes = base64.b64decode(b64_string)
+        with open(file_path, "wb") as f:
+            f.write(image_bytes)
+
+    def open_third_window(self, room_number, time1, time2):
+        ThirdWindow(room_number, time1, time2)
 
