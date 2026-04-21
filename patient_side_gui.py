@@ -286,6 +286,32 @@ class PatientSideGUI:
         self.root.after(30000, self.poll_for_commanded_pressure)
 
 
+    def reset_device(self):
+        self.patient_name_var.set("")
+        self.mrn_var.set("")
+        self.room_number_var.set("")
+        self.cpap_pressure_var.set("")
+        self.cpap_message_var.set("")
+
+        self.breathing_rate_var.set("")
+        self.apnea_count_var.set("")
+        self.apnea_count_label.config(fg="black")
+
+        self.flow_plot_label.config(image="")
+        self.flow_plot_image = None
+
+        self.selected_file_path = ""
+        self.current_breathing_rate_bpm = None
+        self.current_apnea_count = None
+        self.current_plot_path = ""
+
+        self.has_uploaded_initial_data = False
+        self.last_commanded_pressure = None
+
+        self.mrn_entry.config(state="normal")
+        self.room_number_entry.config(state="normal")
+
+
 def main():
     root = tk.Tk()
     PatientSideGUI(root)
