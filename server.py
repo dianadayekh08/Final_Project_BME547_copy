@@ -2,6 +2,7 @@
 # DIANA'S SECTION
 # =========================
 from flask import Flask, jsonify, request
+import base64
 
 app = Flask(__name__)
 
@@ -23,11 +24,9 @@ def upload_patient_data_route():
 
     print(in_data)
 
-    return jsonify({"message": "Upload received successfully."}), 200
-
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    app.run(host="127.0.0.1", port=5050, debug=True)
 
 # =========================
 # ELLA'S SECTION

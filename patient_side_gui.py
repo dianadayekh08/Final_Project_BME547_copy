@@ -5,7 +5,7 @@ from PIL import Image, ImageTk
 
 from cpap_interface_analysis import analyze_cpap_file
 
-from patient_api_helpers import (
+from patient_api_helper_functions import (
     build_patient_payload, 
     upload_patient_data
     )
@@ -228,8 +228,8 @@ class PatientSideGUI:
 
         try:
             upload_patient_data(
-                "http://vcm-52565.vm.duke.edu:5000/upload_patient_data",
-                payload
+                "http://127.0.0.1:5050/upload_patient_data",
+                payload 
             )
             self.cpap_message_var.set("Upload successful.")
         except Exception as error:
