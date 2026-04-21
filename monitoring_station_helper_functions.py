@@ -22,6 +22,7 @@ def encode_file_to_base64(filepath):
     with open(filepath, "rb") as f:
         return base64.b64encode(f.read()).decode("utf-8")
 
+
 def retrieve_occupied_rooms():
     room_numbers = []
     entries = collection.find()
@@ -38,16 +39,19 @@ def retrieve_occupied_rooms():
         print(room_numbers)
         return room_numbers
 
+
 def retrieve_patient_data(patient_room):
     patient_data = collection.find_one({"room_number": str(patient_room)})
     return patient_data
 
+
 def retrieve_picture_string_given_time(room_number, time):
     result = collection.find_one(
         {"room_number": str(room_number), "cpap_records.timestamp": str(time)},
-        {"cpap_records.$": 1,"_id": 0}
+        {"cpap_records.$": 1, "_id": 0}
         )
     return result
+
 
 def convert_datestring_to_iso_string(date_str):
     dt = datetime.strptime(date_str, "%B %d, %Y at %I:%M:%S %p")
@@ -68,7 +72,9 @@ def retrieve_data_entry_times(patient_room):
         for entry in cpap_data:
             try:
                 time_recorded = entry["timestamp"]
-                time_formatted = convert_iso_string_to_datestring(time_recorded)
+                time_formatted = convert_iso_string_to_datestring(
+                    time_recorded
+                    )
                 times += [time_formatted]
             except KeyError:
                 pass
