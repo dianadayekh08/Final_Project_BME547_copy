@@ -40,8 +40,8 @@ class ThirdWindow:
                   ).grid(row=1, column=0, padx=10, pady=10)
         ttk.Label(self.win, image=self.img2
                   ).grid(row=1, column=1, padx=10, pady=10)
-        
-        formatted_time1 = convert_iso_string_to_datestring(time1) 
+
+        formatted_time1 = convert_iso_string_to_datestring(time1)
         ttk.Button(
             self.win,
             text=f"Download graph from {formatted_time1}",
