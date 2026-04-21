@@ -70,6 +70,8 @@ class SecondWindow:
         self.win = tk.Toplevel()
         self.win.title("Second Window")
 
+        self.patient_room = patient_room
+
         room_label = "Room: "
         ttk.Label(self.win,
                   text=room_label
@@ -166,7 +168,7 @@ class SecondWindow:
             compare_button = ttk.Button(
                 self.win,
                 text="Compare with another graph",
-                command=self.open_compare_popup(patient_room)
+                command=self.open_compare_popup
             )
             compare_button.grid(row=9, column=4)
             
@@ -186,13 +188,14 @@ class SecondWindow:
     def close_cmd(self):
         self.win.destroy()
 
-    def open_compare_popup(self, patient_room):
+    def open_compare_popup(self):
         popup = tk.Toplevel(self.win)
         popup.title("Compare Graphs")
         popup.geometry("300x150")
 
         ttk.Label(popup, text="Select a graph to compare:").pack(pady=10)
-        options = retrieve_data_entry_times(patient_room)
+        room = self.patient_room
+        options = retrieve_data_entry_times(room)
 
         selected = tk.StringVar()
 
@@ -204,6 +207,44 @@ class SecondWindow:
         )
         dropdown.pack(pady=5)
 
+        download_var = tk.BooleanVar(master=popup,
+                                     value=False)
+
+        download_check = ttk.Checkbutton(
+            popup,
+            text="Download?",
+            variable=download_var,
+            onvalue=True,
+            offvalue=False
+            )
+
+        download_check.pack(pady=5)
+
+        def compare_action():
+            chosen = selected.get()
+
+            if download_var.get():
+                from tkinter import filedialog
+
+                file_path = filedialog.asksaveasfilename(
+                    title="Save Graph As",
+                    defaultextension=".png",
+                    filetypes=[("PNG Image", "*.png"), ("All Files", "*.*")]
+                )
+
+                if file_path:
+                    img = self.get_image_from_selection(chosen)
+                    img.save(file_path)
+
+            self.open_third_window(chosen)
+            popup.destroy()
+        ttk.Button(
+            popup,
+            text="Compare",
+            command=compare_action
+        ).pack(pady=10)
+
+        
     def update_cpap_pressure(self):
         current_text = self.cpap_value_label.cget("text")
         self.original_pressure = current_text.replace(" cmH2O", "")
