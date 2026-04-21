@@ -5,6 +5,10 @@ from PIL import Image, ImageTk
 
 from cpap_interface_analysis import analyze_cpap_file
 
+from patient_api_helpers import (
+    build_patient_payload, 
+    upload_patient_data
+    )
 
 class PatientSideGUI:
     def __init__(self, root):
@@ -34,6 +38,10 @@ class PatientSideGUI:
         self.breathing_rate_var = tk.StringVar()
         self.apnea_count_var = tk.StringVar()
         self.flow_plot_image = None
+
+        self.current_breathing_rate_bpm = None
+        self.current_apnea_count = None
+        self.current_plot_path = ""
 
         self.build_gui()
 
@@ -113,6 +121,12 @@ class PatientSideGUI:
         self.flow_plot_label.grid(
             row=9, column=0, columnspan=2, padx=10, pady=10
         )
+
+        tk.Button(
+            self.root,
+            text="Upload Results",
+            command=self.upload_to_server
+        ).grid(row=10, column=0, columnspan=2, padx=10, pady=10)
 
     def validate_cpap_pressure(self):
         """This helper method gets the CPAP pressure entered by the user and
