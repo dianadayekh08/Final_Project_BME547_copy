@@ -75,6 +75,18 @@ class ThirdWindow:
         ttk.Label(self.win, image=self.img1).grid(row=1, column=0, padx=10, pady=10)
         ttk.Label(self.win, image=self.img2).grid(row=1, column=1, padx=10, pady=10)
 
+        ttk.Button(
+            self.win,
+            text=f"Download graph from {convert_iso_string_to_datestring(time1)}",
+            command=lambda: self.download_image(b64_img1, time1)
+        ).grid(row=2, column=0, padx=10, pady=5)
+
+        ttk.Button(
+            self.win,
+            text=f"Download graph from {convert_iso_string_to_datestring(time2)}",
+            command=lambda: self.download_image(b64_img2, time2)
+        ).grid(row=2, column=1, padx=10, pady=5)
+
         ttk.Button(self.win, text="Close",
                    command=self.close_cmd).grid(row=3, column=0, columnspan=2, pady=10)
         
