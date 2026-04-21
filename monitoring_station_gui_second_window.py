@@ -23,6 +23,22 @@ def retrieve_patient_data(patient_room):
     return patient_data
 
 
+def retrieve_data_entry_times(patient_room):
+    patient_data = retrieve_patient_data(patient_room)
+    try:
+        cpap_data = patient_data["cpap_records"]
+        times = []
+        for entry in cpap_data:
+            try:
+                times += [cpap_data["timestamp"]]
+            except KeyError:
+                pass
+        if len(times) == 0:
+            return None
+    except KeyError:
+        return None
+
+
 def load_from_base64(b64_string):
     image_bytes = base64.b64decode(b64_string)
     image = Image.open(io.BytesIO(image_bytes))
@@ -222,19 +238,3 @@ class SecondWindow:
             text=value + " cmH2O"
         )
         self.cpap_value_label.grid(row=5, column=2)
-
-        try:
-            self.time_label.grid_forget()
-            now = datetime.now()
-            time_formatted = now.strftime("%B {day}, %Y at %I:%M %p"
-                                          ).format(day=now.day)
-            self.time_label = ttk.Label(self.win,
-                                        text="Data as of "+time_formatted
-                                        ).grid(row=8, column=1, columnspan=2)
-        except AttributeError:
-            now = datetime.now()
-            time_formatted = now.strftime("%B {day}, %Y at %I:%M %p"
-                                          ).format(day=now.day)
-            self.time_label = ttk.Label(self.win,
-                                        text="Data as of "+time_formatted
-                                        ).grid(row=8, column=1, columnspan=2)
