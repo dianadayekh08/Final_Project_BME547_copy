@@ -1,5 +1,5 @@
 import tkinter as tk
-from tkinter import filedialogg
+from tkinter import filedialog
 
 from PIL import Image, ImageTk
 
@@ -7,7 +7,8 @@ from cpap_interface_analysis import analyze_cpap_file
 
 from patient_api_helper_functions import (
     build_patient_payload, 
-    upload_patient_data
+    upload_patient_data,
+    get_commanded_pressure,
     )
 
 class PatientSideGUI:
@@ -44,8 +45,11 @@ class PatientSideGUI:
         self.current_plot_path = ""
 
         self.has_uploaded_initial_data = False
+        self.last_commanded_pressure = None
 
         self.build_gui()
+
+        self.root.after(30000, self.poll_for_commanded_pressure)
 
     def build_gui(self):
         """This helper method creates the labels, entry boxes, button, and
@@ -247,6 +251,32 @@ class PatientSideGUI:
             self.cpap_message_var.set("Upload successful.")
         except Exception as error:
             self.cpap_message_var.set(f"Upload failed: {error}")
+
+
+    def poll_for_commanded_pressure(self):
+        room_number = self.room_number_var.get().strip()
+
+        if room_number == "":
+            self.root.after(30000, self.poll_for_commanded_pressure)
+            return
+
+        try:
+            response_data = get_commanded_pressure(
+                f"http://127.0.0.1:5050/get_commanded_pressure/{room_number}"
+            )
+            commanded_pressure = response_data.get("commanded_pressure")
+
+            if (
+                commanded_pressure is not None
+                and commanded_pressure != self.last_commanded_pressure
+            ):
+                self.cpap_pressure_var.set(str(commanded_pressure))
+                self.last_commanded_pressure = commanded_pressure
+
+        except Exception:
+            pass
+
+        self.root.after(30000, self.poll_for_commanded_pressure)
 
 
 def main():
