@@ -2,10 +2,15 @@
 # DIANA'S SECTION
 # =========================
 from flask import Flask, jsonify, request
-import base64
+from pymongo import MongoClient
+import os
 
 app = Flask(__name__)
 
+MONGO_URI = os.getenv("MONGO_URI")
+client = MongoClient(MONGO_URI)
+db = client["547finalproject"]
+patient_collection = db["patients"]
 
 @app.route("/upload_patient_data", methods=["POST"])
 def upload_patient_data_route():
@@ -22,7 +27,11 @@ def upload_patient_data_route():
             {"message": "patient_mrn and room_number are required."}
         ), 400
 
-    print(in_data)
+	print(in_data)
+    
+    patient_collection.insert_one(in_data)
+
+    return jsonify({"message": "Upload received successfully."}), 200
 
 
 if __name__ == "__main__":
