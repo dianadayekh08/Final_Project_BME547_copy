@@ -131,7 +131,7 @@ class SecondWindow:
                 command=self.open_compare_popup
             )
             compare_button.grid(row=9, column=4)
-            
+
         except KeyError:
             pass
 
@@ -193,7 +193,7 @@ class SecondWindow:
                 if file_path:
                     img = self.get_image_from_selection(chosen)
                     img.save(file_path)
-            
+
             rm_nmbr = self.patient_room
             patient_data = retrieve_patient_data(rm_nmbr)["cpap_records"][-1]
 
@@ -210,7 +210,6 @@ class SecondWindow:
             command=compare_action
         ).pack(pady=10)
 
-        
     def update_cpap_pressure(self):
         current_text = self.cpap_value_label.cget("text")
         self.original_pressure = current_text.replace(" cmH2O", "")
@@ -292,4 +291,3 @@ class SecondWindow:
 
     def open_third_window(self, room_number, time1, time2):
         ThirdWindow(room_number, time1, time2)
-
