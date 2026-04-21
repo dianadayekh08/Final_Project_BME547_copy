@@ -11,9 +11,11 @@ from monitoring_station_helper_functions import (
     retrieve_occupied_rooms
 )
 
+
 def main_window():
 
     sec_win = None
+
     def exit_bttn_cmmd():
         root.destroy()
 
@@ -25,7 +27,6 @@ def main_window():
 
         patient_room = room_value.get()
         sec_win = SecondWindow(patient_room)
-
 
     def enable_room_number_enter_bttn(event):
         if room_value.get():
