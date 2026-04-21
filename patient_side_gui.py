@@ -1,5 +1,5 @@
 import tkinter as tk
-from tkinter import filedialog
+from tkinter import filedialogg
 
 from PIL import Image, ImageTk
 
@@ -42,6 +42,8 @@ class PatientSideGUI:
         self.current_breathing_rate_bpm = None
         self.current_apnea_count = None
         self.current_plot_path = ""
+
+        self.has_uploaded_initial_data = False
 
         self.build_gui()
 
@@ -208,6 +210,11 @@ class PatientSideGUI:
         self.flow_plot_label.config(image=self.flow_plot_image)
 
 
+    def lock_patient_identifiers(self):
+        self.mrn_entry.config(state="disabled")
+        self.room_number_entry.config(state="disabled")
+
+
     def upload_to_server(self):
         mrn = self.mrn_var.get().strip()
         room_number = self.room_number_var.get().strip()
@@ -231,6 +238,11 @@ class PatientSideGUI:
                 "http://127.0.0.1:5050/upload_patient_data",
                 payload 
             )
+
+            if not self.has_uploaded_initial_data:
+                self.lock_patient_identifiers()
+                self.has_uploaded_initial_data = True
+            
             self.cpap_message_var.set("Upload successful.")
         except Exception as error:
             self.cpap_message_var.set(f"Upload failed: {error}")
