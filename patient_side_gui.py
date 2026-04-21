@@ -135,6 +135,13 @@ class PatientSideGUI:
             command=self.upload_to_server
         ).grid(row=10, column=0, columnspan=2, padx=10, pady=10)
 
+
+        tk.Button(
+            self.root,
+            text="Reset Device",
+            command=self.reset_device
+        ).grid(row=11, column=0, columnspan=2, padx=10, pady=10)
+
     def validate_cpap_pressure(self):
         """This helper method gets the CPAP pressure entered by the user and
         checks that it is not empty, can be converted to an integer, and is
