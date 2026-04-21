@@ -51,12 +51,24 @@ class ThirdWindow:
         self.win = tk.Toplevel()
         self.win.title("Third Window")
 
-        ttk.Label(self.win, text="This is Window 3").grid(row=0, column=0)
+        result1 = retrieve_picture_string_given_time(room_number, time1)
+        result2 = retrieve_picture_string_given_time(room_number, time2)
+
+        b64_img1 = result1["cpap_records"][0]["flow_image"]
+        b64_img2 = result2["cpap_records"][0]["flow_image"]
+
+        self.img1 = load_resized_from_base64(b64_img1, self.win)
+        self.img2 = load_resized_from_base64(b64_img2, self.win)
+
+        label1 = ttk.Label(self.win, image=self.img1)
+        label1.grid(row=0, column=0, padx=10, pady=10)
+
+        label2 = ttk.Label(self.win, image=self.img2)
+        label2.grid(row=0, column=1, padx=10, pady=10)
 
         ttk.Button(self.win, text="Close",
-                   command=self.close_cmd).grid(row=1, column=0)
+                   command=self.close_cmd).grid(row=1, column=0, columnspan=2)
         
-        print(retrieve_picture_string_given_time(room_number, time1))
 
     def close_cmd(self):
         self.win.destroy()
