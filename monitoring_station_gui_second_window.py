@@ -6,6 +6,8 @@ from datetime import datetime
 import base64
 import io
 from PIL import Image, ImageTk
+from tkinter import filedialog
+from monitoring_station_gui_third_window import ThirdWindow
 
 uri_first_half = "mongodb+srv://dianadayekh08_db_user:UkfQ13E8EKMIKq4k"
 uri_second_half = "@clusterbme574.ef8ljzx.mongodb.net/?appName=ClusterBME574"
@@ -32,7 +34,7 @@ def retrieve_data_entry_times(patient_room):
             try:
                 time_recorded = entry["timestamp"]
                 dt = datetime.fromisoformat(time_recorded)
-                time_formatted = dt.strftime("%B {day}, %Y at %I:%M %p"
+                time_formatted = dt.strftime("%B {day}, %Y at %I:%M:%S %p"
                                             ).format(day=dt.day)
                 times += [time_formatted]
             except KeyError:
@@ -63,6 +65,15 @@ def load_resized_from_base64(b64_string, root):
     max_width = root.winfo_screenwidth() // 3
     img = resize_keep_aspect_pil(img, max_width)
     return ImageTk.PhotoImage(img)
+
+def convert_datestring_to_iso_string(date_str):
+    dt = datetime.strptime(date_str, "%B %d, %Y at %I:%M %p")
+    return dt.strftime("%Y-%m-%dT%H:%M:%S")
+
+
+def convert_iso_string_to_datestring(iso_str):
+    dt = datetime.strptime(iso_str, "%Y-%m-%dT%H:%M:%S")
+    return dt.strftime("%B %-d, %Y at %I:%M %p")
 
 class SecondWindow:
 
@@ -224,8 +235,6 @@ class SecondWindow:
             chosen = selected.get()
 
             if download_var.get():
-                from tkinter import filedialog
-
                 file_path = filedialog.asksaveasfilename(
                     title="Save Graph As",
                     defaultextension=".png",
@@ -236,8 +245,9 @@ class SecondWindow:
                     img = self.get_image_from_selection(chosen)
                     img.save(file_path)
 
-            self.open_third_window(chosen)
+            self.open_third_window()
             popup.destroy()
+
         ttk.Button(
             popup,
             text="Compare",
@@ -310,4 +320,7 @@ class SecondWindow:
             text=value + " cmH2O"
         )
         self.cpap_value_label.grid(row=5, column=2)
+
+    def open_third_window(self, time1, time2):
+        ThirdWindow()
 
