@@ -57,6 +57,13 @@ def main_window():
         sec_win = SecondWindow(patient_room)
 
     def enable_room_number_enter_bttn(event):
+        """ Enables the enter button once a room is selected
+
+        This subfunction is triggered when the user selects a value from the
+        room number combobox. If a valid room number is selected, it enables
+        the "Enter" button so the user can proceed to the second window.
+        
+        """
         if room_value.get():
             room_enter_button.config(state="normal")
 
