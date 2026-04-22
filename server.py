@@ -181,8 +181,8 @@ def update_pressure(room):
     Returns:
         tuple:
             dict: status message indicating success or failure
-            int: HTTP status code 
-    
+            int: HTTP status code
+
     """
     pressure = request.json.get("cpap_pressure")
     collection.update_one(
@@ -212,8 +212,6 @@ def update_pressure(room):
             }
         ]
     )
-
-
 
     return jsonify({"status": "updated"}), 200
 
