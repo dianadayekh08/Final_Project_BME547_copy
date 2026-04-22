@@ -1,4 +1,6 @@
-def g(in_data, patient_collection):
+from datetime import datetime
+
+def process_patient_upload(in_data, patient_collection):
     """Create or update a patient record in MongoDB from a GUI upload.
 
     This helper function is called in server.py inside the
@@ -67,6 +69,7 @@ def g(in_data, patient_collection):
                         "breathing_rate_bpm": in_data["breathing_rate_bpm"],
                         "apnea_count": in_data["apnea_count"],
                         "flow_plot_image": in_data["flow_plot_image"],
+                        "received_at": datetime.now().isoformat(),
                     }
                 }
             },
