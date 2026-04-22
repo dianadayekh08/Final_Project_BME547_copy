@@ -1,5 +1,7 @@
 from flask import Flask, jsonify, request
 from pymongo import MongoClient
+import os
+
 
 app = Flask(__name__)
 
@@ -7,11 +9,16 @@ uri_first_half = "mongodb+srv://dianadayekh08_db_user:UkfQ13E8EKMIKq4k"
 uri_second_half = "@clusterbme574.ef8ljzx.mongodb.net/?appName=ClusterBME574"
 uri = uri_first_half + uri_second_half
 
-client = MongoClient(uri)
-client.admin.command('ping')
+if os.getenv("TESTING") != "True":
+    client = MongoClient(uri)
+    client.admin.command('ping')
+    db = client["547FinalProject"]
+    collection = db["patients"]
+else:
+    client = None
+    db = None
+    collection = None
 
-db = client["547FinalProject"]
-collection = db["patients"]
 # =========================
 # DIANA'S SECTION
 # =========================
