@@ -19,6 +19,7 @@ collection = db["patients"]
 # ELLA'S SECTION
 # =========================
 
+
 @app.route("/monitoring_station/rooms", methods=["GET"])
 def get_rooms():
     room_numbers = []
@@ -32,6 +33,7 @@ def get_rooms():
             pass
 
     return jsonify(room_numbers)
+
 
 @app.route("/monitoring_station/room/<room>/patient", methods=["GET"])
 def get_patient(room):
@@ -55,7 +57,8 @@ def get_times(room):
     return jsonify(times)
 
 
-@app.route("/monitoring_station/room/<room>/image/<timestamp>", methods=["GET"])
+@app.route("/monitoring_station/room/<room>/image/<timestamp>", 
+           methods=["GET"])
 def get_image(room, timestamp):
     result = collection.find_one(
         {
