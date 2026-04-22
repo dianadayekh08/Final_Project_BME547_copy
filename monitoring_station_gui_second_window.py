@@ -94,13 +94,12 @@ class SecondWindow:
             self.cpap_value_label.grid(row=5, column=2)
         except KeyError:
             ttk.Label(self.win,
-                    text="Latest recorded CPAP pressure: "
-                    ).grid(row=5, column=1)
-            self.cpap_value_label = ttk.Label(
-                self.win,
-                text=" " + " cmH2O"
-            )
-            self.cpap_value_label.grid(row=5, column=2)     
+                      text="Latest recorded CPAP pressure: "
+                      ).grid(row=5, column=1)
+            self.cpap_value_label = ttk.Label(self.win,
+                                              text=" " + " cmH2O"
+                                              )
+            self.cpap_value_label.grid(row=5, column=2)
 
         try:
             breathing_rate = latest_cpap_record["breathing_rate_bpm"]
@@ -205,7 +204,7 @@ class SecondWindow:
 
         Once a selection is made, the function opens the third window to
         display both graphs side-by-side.
-        
+
         """
         popup = tk.Toplevel(self.win)
         popup.title("Compare Graphs")
@@ -250,7 +249,7 @@ class SecondWindow:
             patient, converts the selected timestamp into ISO format, and
             opens the third window to display both graphs side-by-side for
             comparison. The popup window is closed after the action completes.
-            
+
             """
             chosen = selected.get()
 
@@ -287,7 +286,7 @@ class SecondWindow:
         field, allowing the user to input a new pressure value. It pre-fills
         the entry with the existing value and binds validation and submission
         behavior to the input field.
-        
+
         """
         current_text = self.cpap_value_label.cget("text")
         self.original_pressure = current_text.replace(" cmH2O", "")
@@ -313,7 +312,7 @@ class SecondWindow:
 
         This function resets the entry field to the previously stored valid
         CPAP pressure value if the user enters invalid input.
-        
+
         """
         self.cpap_entry.delete(0, tk.END)
         self.cpap_entry.insert(0, self.original_pressure)
@@ -327,7 +326,7 @@ class SecondWindow:
 
         If the input is invalid, an error message is displayed and the original
         value is restored.
-        
+
         """
         value = self.cpap_entry.get()
 
@@ -351,14 +350,13 @@ class SecondWindow:
             json={"cpap_pressure": float(value)}
         )
 
-
     def download_image(self, b64_string):
         """ Saves a base64-encoded image to a file
 
         This function opens a file dialog that allows the user to choose a
         save location and filename. It decodes the provided base64 string
         and writes the image data to a PNG file.
-        
+
         """
         file_path = filedialog.asksaveasfilename(
             defaultextension=".png",
@@ -378,6 +376,6 @@ class SecondWindow:
         This function creates a new ThirdWindow instance that displays two
         CPAP graphs side-by-side based on the provided timestamps and room
         number.
-        
+
         """
         ThirdWindow(room_number, time1, time2)
