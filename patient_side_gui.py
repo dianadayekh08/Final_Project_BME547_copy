@@ -4,14 +4,14 @@ from tkinter import filedialog
 from PIL import Image, ImageTk
 
 from cpap_interface_analysis import analyze_cpap_file
-
 from patient_api_helper_functions import (
-    build_patient_payload, 
-    upload_patient_data,
+    build_patient_payload,
     get_commanded_pressure,
-    )
+    upload_patient_data,
+)
 
 HOST = "http://127.0.0.1:5050"
+
 
 class PatientSideGUI:
     def __init__(self, root):
@@ -27,7 +27,8 @@ class PatientSideGUI:
         Args:
             root (tk.Tk): Root Tkinter window for the GUI application.
 
-        Returns: None 
+        Returns:
+            None
         """
         self.root = root
         self.root.title("Patient-Side GUI Client")
@@ -56,7 +57,9 @@ class PatientSideGUI:
         self.root.after(30000, self.poll_for_commanded_pressure)
 
     def build_gui(self):
-        """This helper method creates the labels, entry boxes, button, and
+        """Create and place widgets used in the patient-side GUI.
+
+        This helper method creates the labels, entry boxes, button, and
         result display areas used in the patient-side GUI. It also places each
         widget in the window using the grid layout so the patient information,
         CPAP inputs, calculated results, and plot area appear in the correct
@@ -101,13 +104,13 @@ class PatientSideGUI:
         tk.Button(
             self.root,
             text="Select & Analyze a CPAP File",
-            command=self.select_cpap_file
+            command=self.select_cpap_file,
         ).grid(row=5, column=0, columnspan=2, padx=10, pady=5)
 
         tk.Label(
             self.root,
             text="CPAP Calculated Data",
-            font=("Arial", 12, "bold")
+            font=("Arial", 12, "bold"),
         ).grid(row=6, column=0, columnspan=2, padx=10, pady=(15, 5))
 
         tk.Label(self.root, text="Breathing Rate (breaths/min):").grid(
@@ -122,7 +125,7 @@ class PatientSideGUI:
         )
         self.apnea_count_label = tk.Label(
             self.root,
-            textvariable=self.apnea_count_var
+            textvariable=self.apnea_count_var,
         )
         self.apnea_count_label.grid(
             row=8, column=1, padx=10, pady=5, sticky="w"
@@ -136,18 +139,19 @@ class PatientSideGUI:
         tk.Button(
             self.root,
             text="Upload Results",
-            command=self.upload_to_server
+            command=self.upload_to_server,
         ).grid(row=10, column=0, columnspan=2, padx=10, pady=10)
-
 
         tk.Button(
             self.root,
             text="Reset Device",
-            command=self.reset_device
+            command=self.reset_device,
         ).grid(row=11, column=0, columnspan=2, padx=10, pady=10)
 
     def validate_cpap_pressure(self):
-        """This helper method gets the CPAP pressure entered by the user and
+        """Validate the entered CPAP pressure value.
+
+        This helper method gets the CPAP pressure entered by the user and
         checks that it is not empty, can be converted to an integer, and is
         within the allowed range of 4 to 25 cmH2O. If the input is invalid,
         it updates the GUI message with an error message. If the input is
@@ -176,12 +180,14 @@ class PatientSideGUI:
         return True
 
     def select_cpap_file(self):
-        """This helper method opens a file dialog so the user can choose a CPAP
+        """Open a file dialog so the user can choose a CPAP data file.
+
+        This helper method opens a file dialog so the user can choose a CPAP
         data file. If a file is selected, the method saves the file path,
         calls the CPAP analysis helper function, and updates the GUI with the
-        breathing rate, apnea count results and flow vs time curve. It also
+        breathing rate, apnea count results, and flow vs time curve. It also
         changes the apnea count text color to red if the apnea count is 2 or
-        more and black otherwise (default gui color). Finally, it displays
+        more and black otherwise (default GUI color). Finally, it displays
         the saved flow-versus-time plot in the GUI.
 
         Returns:
@@ -210,7 +216,9 @@ class PatientSideGUI:
         self.display_flow_plot(results["plot_path"])
 
     def display_flow_plot(self, plot_path):
-        """This helper method opens the saved plot image, resizes it to fit the
+        """Display the saved flow plot image in the GUI.
+
+        This helper method opens the saved plot image, resizes it to fit the
         GUI window, converts it to a format Tkinter can display, and updates
         the plot label with the image.
 
@@ -225,14 +233,13 @@ class PatientSideGUI:
         self.flow_plot_image = ImageTk.PhotoImage(image)
         self.flow_plot_label.config(image=self.flow_plot_image)
 
-
     def lock_patient_identifiers(self):
         """Disable the MRN and room number entry fields after initial upload.
 
         This helper method is called in patient_side_gui.py inside the
-        upload_to_server method after the first successful upload. It deactivates
-        the MRN and room number entry boxes so they remain visible in the GUI but
-        can no longer be edited for the current patient.
+        upload_to_server method after the first successful upload. It
+        deactivates the MRN and room number entry boxes so they remain visible
+        in the GUI but can no longer be edited for the current patient.
 
         Returns:
             None
@@ -240,17 +247,16 @@ class PatientSideGUI:
         self.mrn_entry.config(state="disabled")
         self.room_number_entry.config(state="disabled")
 
-
     def upload_to_server(self):
-        """ Upload the current patient and CPAP information to the server.
+        """Upload the current patient and CPAP information to the server.
 
-        This helper method is called in patient_side_gui.py when the user presses
-        the Upload Results button. It first checks that both the MRN and room
-        number have been entered. It then builds the upload payload from the
-        current GUI entries and any available CPAP calculated data, sends that
-        payload to the server, and updates the GUI message to show whether the
-        upload succeeded or failed. After the first successful upload, it also
-        locks the MRN and room number entry fields.
+        This helper method is called in patient_side_gui.py when the user
+        presses the Upload Results button. It first checks that both the MRN
+        and room number have been entered. It then builds the upload payload
+        from the current GUI entries and any available CPAP calculated data,
+        sends that payload to the server, and updates the GUI message to show
+        whether the upload succeeded or failed. After the first successful
+        upload, it also locks the MRN and room number entry fields.
 
         Returns:
             None
@@ -274,28 +280,28 @@ class PatientSideGUI:
 
         try:
             upload_patient_data(
-                HOST,
-                payload 
+                f"{HOST}/upload_patient_data",
+                payload,
             )
 
             if not self.has_uploaded_initial_data:
                 self.lock_patient_identifiers()
                 self.has_uploaded_initial_data = True
-            
+
             self.cpap_message_var.set("Upload successful.")
         except Exception as error:
             self.cpap_message_var.set(f"Upload failed: {error}")
 
-
     def poll_for_commanded_pressure(self):
         """Periodically query the server for a newly commanded CPAP pressure.
 
-        This helper method is first scheduled in patient_side_gui.py inside the
-        __init__ method using self.root.after. It checks whether both the patient
-        MRN and room number are available, sends a request to the server for the
-        latest commanded CPAP pressure for that patient and room, and updates the
-        CPAP pressure entry only if the returned pressure is new. The method then
-        reschedules itself to run again after 30 seconds.
+        This helper method is first scheduled in patient_side_gui.py inside
+        the __init__ method using self.root.after. It checks whether both the
+        patient MRN and room number are available, sends a request to the
+        server for the latest commanded CPAP pressure for that patient and
+        room, and updates the CPAP pressure entry only if the returned
+        pressure is new. The method then reschedules itself to run again after
+        30 seconds.
 
         Returns:
             None
@@ -309,8 +315,7 @@ class PatientSideGUI:
 
         try:
             response_data = get_commanded_pressure(
-                HOST,
-                f"{patient_mrn}/{room_number}"
+                f"{HOST}/get_commanded_pressure/{patient_mrn}/{room_number}"
             )
             commanded_pressure = response_data.get("commanded_pressure")
 
@@ -326,16 +331,15 @@ class PatientSideGUI:
 
         self.root.after(30000, self.poll_for_commanded_pressure)
 
-
     def reset_device(self):
         """Reset the GUI so it can be used for a new patient.
 
-        This helper method is called in patient_side_gui.py when the user presses
-        the Reset Device button. It clears all patient entries, removes all
-        displayed CPAP calculated data and the flow plot image, resets all stored
-        patient and CPAP state variables, and reactivates the MRN and room number
-        entry fields so a new patient can be entered without carrying over data
-        from the previous patient.
+        This helper method is called in patient_side_gui.py when the user
+        presses the Reset Device button. It clears all patient entries,
+        removes all displayed CPAP calculated data and the flow plot image,
+        resets all stored patient and CPAP state variables, and reactivates
+        the MRN and room number entry fields so a new patient can be entered
+        without carrying over data from the previous patient.
 
         Returns:
             None
