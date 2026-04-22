@@ -261,15 +261,17 @@ class PatientSideGUI:
 
 
     def poll_for_commanded_pressure(self):
+        patient_mrn = self.mrn_var.get().strip()
         room_number = self.room_number_var.get().strip()
 
-        if room_number == "":
+        if patient_mrn == "" or room_number == "":
             self.root.after(30000, self.poll_for_commanded_pressure)
             return
 
         try:
             response_data = get_commanded_pressure(
-                f"http://127.0.0.1:5050/get_commanded_pressure/{room_number}"
+                "http://127.0.0.1:5050/get_commanded_pressure/"
+                f"{patient_mrn}/{room_number}"
             )
             commanded_pressure = response_data.get("commanded_pressure")
 
