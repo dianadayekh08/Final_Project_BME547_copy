@@ -41,3 +41,24 @@ def test_process_patient_upload_new_patient_no_cpap():
         "patient_name": "Diana",
         "cpap_data": [],
     }
+
+
+def test_process_patient_upload_new_patient_with_cpap():
+    fake_collection = FakeCollection()
+
+    in_data = {
+        "patient_mrn": "123",
+        "room_number": "A101",
+        "patient_name": "Diana",
+        "cpap_pressure": 10,
+        "breathing_rate_bpm": 15.5,
+        "apnea_count": 2,
+        "flow_plot_image": "abc123",
+    }
+
+    result = process_patient_upload(in_data, fake_collection)
+
+    assert result["patient_mrn"] == "123"
+    assert result["room_number"] == "A101"
+    assert result["patient_name"] == "Diana"
+    assert len(result["cpap_data"]) == 1
