@@ -9,7 +9,7 @@ from PIL import Image, ImageTk
 from tkinter import filedialog
 import requests
 
-BASE_URL = "http://127.0.0.1:5000"
+BASE_URL = "http://67.159.77.97:5000"
 
 
 def encode_file_to_base64(filepath):
