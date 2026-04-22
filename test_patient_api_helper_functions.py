@@ -23,7 +23,7 @@ from patient_api_helper_functions import (
         }),
     ],
 )
-def test_build_patient_payload(
+def test_build_patient_payload_basic(
     mrn, room_number, patient_name, expected
 ):
     result = build_patient_payload(
@@ -32,3 +32,45 @@ def test_build_patient_payload(
         patient_name=patient_name,
     )
     assert result == expected
+
+
+@pytest.mark.parametrize(
+    (
+        "mrn, room_number, patient_name, cpap_pressure, "
+        "breathing_rate_bpm, apnea_count, plot_path"
+    ),
+    [
+        ("123", "A101", "Diana", "10", None, 2, "plot.png"),
+        ("123", "A101", "Diana", "10", 15.5, None, "plot.png"),
+        ("123", "A101", "Diana", "10", 15.5, 2, ""),
+        ("123", "A101", "Diana", "", 15.5, 2, "plot.png"),
+    ],
+)
+def test_build_patient_payload_without_complete_cpap_data(
+    mrn,
+    room_number,
+    patient_name,
+    cpap_pressure,
+    breathing_rate_bpm,
+    apnea_count,
+    plot_path,
+):
+    result = build_patient_payload(
+        mrn=mrn,
+        room_number=room_number,
+        patient_name=patient_name,
+        cpap_pressure=cpap_pressure,
+        breathing_rate_bpm=breathing_rate_bpm,
+        apnea_count=apnea_count,
+        plot_path=plot_path,
+    )
+
+    assert result["patient_mrn"] == mrn
+    assert result["room_number"] == room_number
+    assert result["patient_name"] == patient_name
+    assert "cpap_pressure" not in result
+    assert "breathing_rate_bpm" not in result
+    assert "apnea_count" not in result
+    assert "flow_plot_image" not in result
+
+
