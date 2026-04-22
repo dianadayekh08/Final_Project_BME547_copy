@@ -181,6 +181,17 @@ class SecondWindow:
         self.win.destroy()
 
     def open_compare_popup(self):
+        """ Opens a popup window for selecting a graph to compare
+
+        This function creates a new popup window that allows the user to
+        select a previous timestamped graph for comparison with the most
+        recent graph. The user can optionally download the selected graph
+        before comparison.
+
+        Once a selection is made, the function opens the third window to
+        display both graphs side-by-side.
+        
+        """
         popup = tk.Toplevel(self.win)
         popup.title("Compare Graphs")
         popup.geometry("300x150")
