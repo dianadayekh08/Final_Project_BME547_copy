@@ -328,6 +328,18 @@ class PatientSideGUI:
 
 
     def reset_device(self):
+        """Reset the GUI so it can be used for a new patient.
+
+        This helper method is called in patient_side_gui.py when the user presses
+        the Reset Device button. It clears all patient entries, removes all
+        displayed CPAP calculated data and the flow plot image, resets all stored
+        patient and CPAP state variables, and reactivates the MRN and room number
+        entry fields so a new patient can be entered without carrying over data
+        from the previous patient.
+
+        Returns:
+            None
+        """
         self.patient_name_var.set("")
         self.mrn_var.set("")
         self.room_number_var.set("")
