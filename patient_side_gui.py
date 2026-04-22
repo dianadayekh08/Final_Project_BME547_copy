@@ -26,6 +26,8 @@ class PatientSideGUI:
 
         Args:
             root (tk.Tk): Root Tkinter window for the GUI application.
+
+        Returns: None 
         """
         self.root = root
         self.root.title("Patient-Side GUI Client")
@@ -286,6 +288,18 @@ class PatientSideGUI:
 
 
     def poll_for_commanded_pressure(self):
+        """Periodically query the server for a newly commanded CPAP pressure.
+
+        This helper method is first scheduled in patient_side_gui.py inside the
+        __init__ method using self.root.after. It checks whether both the patient
+        MRN and room number are available, sends a request to the server for the
+        latest commanded CPAP pressure for that patient and room, and updates the
+        CPAP pressure entry only if the returned pressure is new. The method then
+        reschedules itself to run again after 30 seconds.
+
+        Returns:
+            None
+        """
         patient_mrn = self.mrn_var.get().strip()
         room_number = self.room_number_var.get().strip()
 
