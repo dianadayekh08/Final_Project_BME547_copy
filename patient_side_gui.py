@@ -10,7 +10,7 @@ from patient_api_helper_functions import (
     upload_patient_data,
 )
 
-HOST = "http://127.0.0.1:5050"
+HOST = "http://67.159.77.97:5000/"
 
 
 class PatientSideGUI:
