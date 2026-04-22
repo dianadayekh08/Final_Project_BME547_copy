@@ -282,6 +282,12 @@ class SecondWindow:
         self.cpap_entry.bind("<Return>", self.save_cpap_pressure)
 
     def restore_original(self):
+        """ Restores the original CPAP pressure value in the entry field
+
+        This function resets the entry field to the previously stored valid
+        CPAP pressure value if the user enters invalid input.
+        
+        """
         self.cpap_entry.delete(0, tk.END)
         self.cpap_entry.insert(0, self.original_pressure)
 
