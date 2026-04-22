@@ -33,10 +33,7 @@ def get_rooms():
     along with an HTTP status code.
 
     Returns:
-        tuple: (list, int)
-            list: list of occupied room numbers
-            int: HTTP status code (200 for successful request)
-    
+        tuple: list: list of occupied room numbers 
     """
     room_numbers = []
 
@@ -48,7 +45,7 @@ def get_rooms():
         except KeyError:
             pass
 
-    return jsonify(room_numbers), 200
+    return jsonify(room_numbers)
 
 
 @app.route("/monitoring_station/room/<room>/patient", methods=["GET"])
@@ -89,7 +86,7 @@ def get_times(room):
 
     This function implements the /monitoring_station/room/<room>/times
     route of the server. It retrieves the patient data for the specified
-    room and extracts all timestamps from the cpap_records field.
+    room and extracts all timestamps from the cpap_data field.
 
     If no patient data exists or no CPAP records are found, an empty list
     is returned with a 404 status code. Otherwise, a list of timestamps
@@ -106,12 +103,12 @@ def get_times(room):
     """
     patient_data = collection.find_one({"room_number": str(room)})
 
-    if not patient_data or "cpap_records" not in patient_data:
+    if not patient_data or "cpap_data" not in patient_data:
         return jsonify([]), 404
-
+    
     times = [
         entry["timestamp"]
-        for entry in patient_data["cpap_records"]
+        for entry in patient_data["cpap_data"]
         if "timestamp" in entry
     ]
 
@@ -146,10 +143,10 @@ def get_image(room, timestamp):
     result = collection.find_one(
         {
             "room_number": str(room),
-            "cpap_records.timestamp": timestamp
+            "cpap_data.timestamp": timestamp
         },
         {
-            "cpap_records.$": 1,
+            "cpap_data.$": 1,
             "_id": 0
         }
     )
@@ -157,7 +154,7 @@ def get_image(room, timestamp):
     if not result:
         return jsonify({}), 404
 
-    return jsonify(result["cpap_records"][0]), 200
+    return jsonify(result["cpap_data"][0]), 200
 
 
 @app.route("/monitoring_station/room/<room>/pressure", methods=["POST"])
@@ -188,11 +185,35 @@ def update_pressure(room):
     
     """
     pressure = request.json.get("cpap_pressure")
-
     collection.update_one(
-        {"room_number": str(room)},
-        {"$set": {"cpap_pressure": pressure}}
+        {"room_number": room},
+        [
+            {
+                "$set": {
+                    "cpap_data": {
+                        "$concatArrays": [
+                            {
+                                "$slice": [
+                                    "$cpap_data",
+                                    {"$subtract": [{"$size": "$cpap_data"}, 1]}
+                                ]
+                            },
+                            [
+                                {
+                                    "$mergeObjects": [
+                                        {"$arrayElemAt": ["$cpap_data", -1]},
+                                        {"cpap_pressure": pressure}
+                                    ]
+                                }
+                            ]
+                        ]
+                    }
+                }
+            }
+        ]
     )
+
+
 
     return jsonify({"status": "updated"}), 200
 
