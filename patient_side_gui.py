@@ -240,6 +240,19 @@ class PatientSideGUI:
 
 
     def upload_to_server(self):
+        """ Upload the current patient and CPAP information to the server.
+
+        This helper method is called in patient_side_gui.py when the user presses
+        the Upload Results button. It first checks that both the MRN and room
+        number have been entered. It then builds the upload payload from the
+        current GUI entries and any available CPAP calculated data, sends that
+        payload to the server, and updates the GUI message to show whether the
+        upload succeeded or failed. After the first successful upload, it also
+        locks the MRN and room number entry fields.
+
+        Returns:
+            None
+        """
         mrn = self.mrn_var.get().strip()
         room_number = self.room_number_var.get().strip()
 
