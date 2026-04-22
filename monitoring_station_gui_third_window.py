@@ -15,6 +15,16 @@ from monitoring_station_helper_functions import (
 
 
 class ThirdWindow:
+    """ Creates and manages the third window for graph comparison
+
+    This class initializes a Tkinter Toplevel window that displays two
+    CPAP flow graphs side-by-side for comparison. The graphs correspond
+    to two different timestamps for the same patient room.
+
+    The window also provides options to download each graph and close
+    the comparison view.
+    
+    """
 
     def __init__(self, room_number, time1, time2):
         self.win = tk.Toplevel()
@@ -23,8 +33,8 @@ class ThirdWindow:
         result1 = retrieve_picture_string_given_time(room_number, time1)
         result2 = retrieve_picture_string_given_time(room_number, time2)
 
-        b64_img1 = result1["cpap_records"][0]["flow_image"]
-        b64_img2 = result2["cpap_records"][0]["flow_image"]
+        b64_img1 = result1["flow_image"]
+        b64_img2 = result2["flow_image"]
 
         self.img1 = load_resized_from_base64(b64_img1, self.win)
         self.img2 = load_resized_from_base64(b64_img2, self.win)
