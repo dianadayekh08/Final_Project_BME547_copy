@@ -28,25 +28,72 @@ def encode_file_to_base64(filepath):
 
 
 def retrieve_occupied_rooms():
+    """ Retrieves a list of occupied room numbers from the API
+
+    This function sends a GET request to the backend API to obtain all
+    currently occupied room numbers.
+
+    Returns:
+        list: A list of occupied room numbers.
+    
+    """
     return requests.get(f"{BASE_URL}/monitoring_station/rooms").json()
 
 
 def retrieve_patient_data(room):
+    """ Retrieves patient data for a given room
+
+    This function sends a GET request to the API to obtain patient
+    information associated with the specified room number.
+
+    Returns:
+        dict: Patient data including demographics and CPAP records.
+    
+    """
     url = f"{BASE_URL}/monitoring_station/room/{room}/patient"
     return requests.get(url).json()
 
 
 def retrieve_picture_string_given_time(room, time):
+    """ Retrieves a CPAP record for a given room and timestamp
+
+    This function sends a GET request to the API to obtain a specific
+    CPAP record, including the base64-encoded flow image, for the
+    specified room and timestamp.
+
+    Returns:
+        dict: CPAP record containing image and associated data.
+    
+    """
     url = f"{BASE_URL}/monitoring_station/room/{room}/image/{time}"
     return requests.get(url).json()
 
 
 def convert_datestring_to_iso_string(date_str):
+    """ Converts a formatted date string to ISO format
+
+    This function takes a human-readable date string and converts it
+    into ISO format (YYYY-MM-DDTHH:MM:SS) for consistent storage and
+    API usage.
+
+    Returns:
+        str: ISO-formatted timestamp.
+    
+    """
     dt = datetime.strptime(date_str, "%B %d, %Y at %I:%M:%S %p")
     return dt.strftime("%Y-%m-%dT%H:%M:%S")
 
 
 def convert_iso_string_to_datestring(iso_str):
+    """ Converts an ISO timestamp to a human-readable string
+
+    This function takes an ISO-formatted timestamp and converts it
+    into a more readable format for display in the GUI.
+
+    Returns:
+        str: Formatted date string for user display.
+    
+    """
     dt = datetime.strptime(iso_str, "%Y-%m-%dT%H:%M:%S")
     day = dt.day
     return dt.strftime(f"%B {day}, %Y at %I:%M:%S %p")
