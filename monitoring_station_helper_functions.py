@@ -78,11 +78,14 @@ def retrieve_picture_string_given_time(room, time):
     return requests.get(url).json()
 
 
+from datetime import datetime
+
+
 def convert_datestring_to_iso_string(date_str):
     """Convert a formatted date string to ISO format
 
     This function converts a human-readable date string into ISO format
-    (YYYY-MM-DDTHH:MM:SS) for consistent storage and API usage.
+    (YYYY-MM-DDTHH:MM:SS.ssssss) for consistent storage and API usage.
 
     Args:
         date_str (str): formatted date string
@@ -90,8 +93,8 @@ def convert_datestring_to_iso_string(date_str):
     Returns:
         str: ISO-formatted timestamp
     """
-    dt = datetime.strptime(date_str, "%B %d, %Y at %I:%M:%S %p")
-    return dt.strftime("%Y-%m-%dT%H:%M:%S")
+    dt = datetime.strptime(date_str, "%B %d, %Y at %I:%M:%S.%f %p")
+    return dt.strftime("%Y-%m-%dT%H:%M:%S.%f")
 
 
 def convert_iso_string_to_datestring(iso_str):
@@ -102,11 +105,10 @@ def convert_iso_string_to_datestring(iso_str):
 
     Returns:
         str: Formatted date string for user display.
-    
     """
-    dt = datetime.strptime(iso_str, "%Y-%m-%dT%H:%M:%S")
+    dt = datetime.strptime(iso_str, "%Y-%m-%dT%H:%M:%S.%f")
     day = dt.day
-    return dt.strftime(f"%B {day}, %Y at %I:%M:%S %p")
+    return dt.strftime(f"%B {day}, %Y at %I:%M:%S.%f %p")
 
 
 def retrieve_data_entry_times(patient_room):
