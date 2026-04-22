@@ -152,4 +152,3 @@ def test_get_commanded_pressure(monkeypatch):
     result = get_commanded_pressure(server_url)
 
     assert result == {"commanded_pressure": 8}
-
