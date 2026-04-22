@@ -34,6 +34,17 @@ class SecondWindow:
     """
 
     def __init__(self, patient_room):
+        """ Initializes the second window with patient-specific data
+
+        This constructor creates a new window displaying patient information
+        such as MRN, name, CPAP pressure, breathing rate, apnea events, and
+        the latest recorded graph. It retrieves the relevant data using helper
+        functions and dynamically populates the GUI elements.
+
+        It also sets up buttons for saving images, comparing graphs, updating
+        CPAP pressure, and returning to the main window.
+        
+        """
         self.win = tk.Toplevel()
         self.win.title("Second Window")
 
