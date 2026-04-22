@@ -104,4 +104,10 @@ class ThirdWindow:
             f.write(image_bytes)
 
     def close_cmd(self):
+        """ Closes the third window when the close button is clicked
+
+        This function is linked to the "Close" button. When triggered, it
+        destroys the current window and exits the comparison view.
+        
+        """
         self.win.destroy()
