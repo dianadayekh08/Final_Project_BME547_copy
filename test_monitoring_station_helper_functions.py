@@ -1,8 +1,6 @@
 import pytest
-from server import app, collection
 import os
-os.environ["TESTING"] = "True"
-
+import mongomock
 from monitoring_station_helper_functions import (
     is_valid_pressure,
     acceptable_apnea_count,
@@ -12,6 +10,8 @@ from monitoring_station_helper_functions import (
     load_from_base64,
     load_resized_from_base64
 )
+
+os.environ["TESTING"] = "True"
 
 
 @pytest.mark.parametrize(
