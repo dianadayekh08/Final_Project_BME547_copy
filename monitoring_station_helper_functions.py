@@ -11,6 +11,7 @@ import requests
 
 BASE_URL = "http://127.0.0.1:5000"
 
+
 def encode_file_to_base64(filepath):
     with open(filepath, "rb") as f:
         return base64.b64encode(f.read()).decode("utf-8")
@@ -21,7 +22,8 @@ def retrieve_occupied_rooms():
 
 
 def retrieve_patient_data(room):
-    return requests.get(f"{BASE_URL}/monitoring_station/room/{room}/patient").json()
+    url = f"{BASE_URL}/monitoring_station/room/{room}/patient"
+    return requests.get(url).json()
 
 
 def retrieve_picture_string_given_time(room, time):
@@ -74,11 +76,13 @@ def load_resized_from_base64(b64_string, root):
     img = resize_keep_aspect_pil(img, max_width)
     return ImageTk.PhotoImage(img)
 
+
 def acceptable_apnea_count(apnea_events):
     if apnea_events >= 2:
         return False
     if apnea_events < 2:
         return True
+
 
 def is_valid_pressure(self, value):
     try:
