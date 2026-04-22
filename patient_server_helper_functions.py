@@ -1,5 +1,6 @@
 from datetime import datetime
 
+
 def process_patient_upload(in_data, patient_collection):
     """Create or update a patient record in MongoDB from a GUI upload.
 
