@@ -13,6 +13,7 @@ client = MongoClient(uri)
 client.admin.command('ping')  # confirms connection
 db = client["547FinalProject"]
 collection = db["patients"]
+commanded_pressure_collection = db["commanded_pressures"]
 
 
 @app.route("/upload_patient_data", methods=["POST"])
@@ -31,22 +32,26 @@ def upload_patient_data_route():
         ), 400
 
     try:
-        updated_patient = process_patient_upload(in_data, patient_db)
+        updated_patient = process_patient_upload(in_data, collection)
     except ValueError as error:
         return jsonify({"message": str(error)}), 400
 
     print(updated_patient)
 
-    #patient_collection.insert_one(in_data)
-
     return jsonify({"message": "Upload received successfully."}), 200
 
-
-commanded_pressures = {}
 @app.route("/get_commanded_pressure/<room_number>", methods=["GET"])
 def get_commanded_pressure_route(room_number):
-    commanded_pressure = commanded_pressures.get(room_number)
-    return jsonify({"commanded_pressure": commanded_pressure}), 200
+    pressure_doc = commanded_pressure_collection.find_one(
+        {"room_number": room_number}
+    )
+
+    if pressure_doc is None:
+        return jsonify({"commanded_pressure": None}), 200
+
+    return jsonify(
+        {"commanded_pressure": pressure_doc["commanded_pressure"]}
+    ), 200
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=5050, debug=True)
