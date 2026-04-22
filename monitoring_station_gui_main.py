@@ -22,7 +22,7 @@ def main_window():
 
     The function also defines several subfunctions that handle button actions
     and UI interactions within the main window.
-    
+
     """
 
     sec_win = None
@@ -33,7 +33,7 @@ def main_window():
         This subfunction is linked to the exit button. When triggered, it calls
         the destroy method on the root window, which closes the GUI and stops
         the Tkinter main event loop.
-        
+
         """
         root.destroy()
 
@@ -44,9 +44,9 @@ def main_window():
         retrieves the selected room number from the combobox and opens a new
         SecondWindow instance for that room.
 
-        If a second window is already open, it is first destroyed to ensure that
-        only one instance of the second window exists at a time.
-        
+        If a second window is already open, it is first destroyed to ensure
+        that only one instance of the second window exists at a time.
+
         """
         nonlocal sec_win
 
@@ -62,7 +62,7 @@ def main_window():
         This subfunction is triggered when the user selects a value from the
         room number combobox. If a valid room number is selected, it enables
         the "Enter" button so the user can proceed to the second window.
-        
+
         """
         if room_value.get():
             room_enter_button.config(state="normal")
