@@ -35,11 +35,34 @@ def test_get_rooms(client, room_number):
     })
 
     try:
-        response = client.get("/monitoring_station/rooms")
-        data = response.get_json()
-
-        assert response.status_code == 200
-        assert int(room_number) in data
+        rooms = retrieve_occupied_rooms()
+        assert int(room_number) in rooms
 
     finally:
         collection.delete_many({"room_number": room_number})
+
+
+@pytest.mark.parametrize(
+    "room_number, exists, expected_status",
+    [
+        ("8888", True, 200),
+        ("9999", False, 404)
+    ]
+)
+def test_get_patient(client, room_number, exists, expected_status):
+
+    if exists:
+        collection.insert_one({
+            "room_number": "8888",
+            "patient_mrn": "123",
+            "patient_name": "Test Patient",
+            "cpap_data": []
+        })
+
+    try:
+        response = client.get(f"/monitoring_station/room/{room_number}/patient")
+
+        assert response.status_code == expected_status
+
+    finally:
+        collection.delete_many({"room_number": "8888"})
