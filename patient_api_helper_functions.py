@@ -80,6 +80,20 @@ def encode_image_to_base64(image_path):
 
 
 def upload_patient_data(server_url, payload):
+    """Send patient data to the server from the patient-side GUI.
+
+    This helper function is called in patient_side_gui.py inside the
+    upload_to_server method. It sends the patient payload to the given server
+    URL as JSON using a POST request. It raises an exception if the request
+    fails and returns the server's JSON response if the upload is successful.
+
+    Args:
+        server_url (str): URL of the server route that receives patient data.
+        payload (dict): Dictionary of patient data to upload.
+
+    Returns:
+        dict: JSON response returned by the server.
+    """
     response = requests.post(server_url, json=payload, timeout=10)
     response.raise_for_status()
     return response.json()
