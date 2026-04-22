@@ -1,25 +1,32 @@
 # =========================
 # DIANA'S SECTION
 # =========================
-from patient_server_helper_functions import process_patient_upload
+import os
+
 from flask import Flask, jsonify, request
 from pymongo import MongoClient
-import os
+
+from patient_server_helper_functions import process_patient_upload
 
 app = Flask(__name__)
 
 HOST = "http://127.0.0.1:5050"
 
-uri = "mongodb+srv://dianadayekh08_db_user:UkfQ13E8EKMIKq4k@clusterbme574.ef8ljzx.mongodb.net/?appName=ClusterBME574"
+uri = (
+    "mongodb+srv://dianadayekh08_db_user:"
+    "UkfQ13E8EKMIKq4k@clusterbme574.ef8ljzx.mongodb.net/"
+    "?appName=ClusterBME574"
+)
 client = MongoClient(uri)
-client.admin.command('ping')  # confirms connection
+client.admin.command("ping")  # confirms connection
 db = client["547FinalProject"]
 collection = db["patients"]
 commanded_pressure_collection = db["commanded_pressures"]
 
 
 @app.route("/upload_patient_data", methods=["POST"])
-	"""Receive uploaded patient data from the patient-side GUI.
+def upload_patient_data_route():
+    """Receive uploaded patient data from the patient-side GUI.
 
     This route is called when the patient-side GUI sends a POST request to
     upload patient information and any available CPAP calculated data. It
@@ -29,9 +36,8 @@ commanded_pressure_collection = db["commanded_pressures"]
 
     Returns:
         flask.Response: JSON response indicating whether the upload was
-        successful or why it failed.
+            successful or why it failed.
     """
-def upload_patient_data_route():
     in_data = request.get_json()
 
     if in_data is None:
@@ -56,7 +62,8 @@ def upload_patient_data_route():
 
 
 @app.route("/set_commanded_pressure", methods=["POST"])
-	"""Store a newly commanded CPAP pressure from the monitoring station.
+def set_commanded_pressure_route():
+    """Store a newly commanded CPAP pressure from the monitoring station.
 
     This route is called when the monitoring station sends a POST request with
     a patient MRN, room number, and commanded CPAP pressure. It validates that
@@ -66,9 +73,8 @@ def upload_patient_data_route():
 
     Returns:
         flask.Response: JSON response indicating whether the commanded
-        pressure was saved successfully or why the request failed.
+            pressure was saved successfully or why the request failed.
     """
-def set_commanded_pressure_route():
     in_data = request.get_json()
 
     if in_data is None:
@@ -112,9 +118,10 @@ def set_commanded_pressure_route():
 
 @app.route(
     "/get_commanded_pressure/<patient_mrn>/<room_number>",
-    methods=["GET"]
+    methods=["GET"],
 )
-	"""Return the latest commanded CPAP pressure for a patient and room.
+def get_commanded_pressure_route(patient_mrn, room_number):
+    """Return the latest commanded CPAP pressure for a patient and room.
 
     This route is called by the patient-side GUI during periodic polling. It
     looks up the commanded pressure associated with the given patient MRN and
@@ -128,10 +135,9 @@ def set_commanded_pressure_route():
         room_number (str): Patient room number included in the route path.
 
     Returns:
-        flask.Response: JSON response containing the commanded CPAP pressure or
-        None if no command is stored.
+        flask.Response: JSON response containing the commanded CPAP pressure
+            or None if no command is stored.
     """
-def get_commanded_pressure_route(patient_mrn, room_number):
     pressure_doc = commanded_pressure_collection.find_one(
         {
             "patient_mrn": patient_mrn,
@@ -146,8 +152,10 @@ def get_commanded_pressure_route(patient_mrn, room_number):
         {"commanded_pressure": pressure_doc["commanded_pressure"]}
     ), 200
 
+
 if __name__ == "__main__":
     app.run(host=HOST, port=5050, debug=True)
+
 # =========================
 # ELLA'S SECTION
 # =========================
