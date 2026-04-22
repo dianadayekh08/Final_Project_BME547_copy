@@ -13,6 +13,16 @@ BASE_URL = "http://127.0.0.1:5000"
 
 
 def encode_file_to_base64(filepath):
+    """ Encodes a file into a base64 string
+
+    This function reads a file in binary mode and converts its contents
+    into a base64-encoded string. The encoded string can be used for
+    storage or transmission.
+
+    Returns:
+        str: Base64-encoded representation of the file.
+    
+    """
     with open(filepath, "rb") as f:
         return base64.b64encode(f.read()).decode("utf-8")
 
@@ -84,7 +94,7 @@ def acceptable_apnea_count(apnea_events):
         return True
 
 
-def is_valid_pressure(self, value):
+def is_valid_pressure(value):
     try:
         value = float(value)
         return 4 <= value <= 25
