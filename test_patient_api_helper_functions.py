@@ -1,6 +1,5 @@
 import pytest
-
-
+import base64
 from patient_api_helper_functions import (
     build_patient_payload,
     encode_image_to_base64,
@@ -74,3 +73,26 @@ def test_build_patient_payload_without_complete_cpap_data(
     assert "flow_plot_image" not in result
 
 
+def test_build_patient_payload_with_complete_cpap_data(tmp_path):
+    plot_file = tmp_path / "plot.png"
+    plot_file.write_bytes(b"hello")
+
+    result = build_patient_payload(
+        mrn="123",
+        room_number="A101",
+        patient_name="Diana",
+        cpap_pressure="10",
+        breathing_rate_bpm=15.5,
+        apnea_count=2,
+        plot_path=str(plot_file),
+    )
+
+    assert result["patient_mrn"] == "123"
+    assert result["room_number"] == "A101"
+    assert result["patient_name"] == "Diana"
+    assert result["cpap_pressure"] == 10
+    assert result["breathing_rate_bpm"] == 15.5
+    assert result["apnea_count"] == 2
+    assert result["flow_plot_image"] == base64.b64encode(b"hello").decode(
+        "utf-8"
+    )
