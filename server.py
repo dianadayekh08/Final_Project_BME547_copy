@@ -33,7 +33,7 @@ def get_rooms():
     along with an HTTP status code.
 
     Returns:
-        tuple: list: list of occupied room numbers 
+        tuple: list: list of occupied room numbers
     """
     room_numbers = []
 
@@ -67,7 +67,7 @@ def get_patient(room):
         tuple:
             dict: patient data if found, otherwise empty dictionary
             int: HTTP status code (200 if found, 404 if not found)
-    
+
     """
     patient_data = collection.find_one(
         {"room_number": str(room)},
@@ -99,13 +99,13 @@ def get_times(room):
         tuple:
             list: list of timestamp strings for CPAP records
             int: HTTP status code (200 if successful, 404 if no data)
-    
+
     """
     patient_data = collection.find_one({"room_number": str(room)})
 
     if not patient_data or "cpap_data" not in patient_data:
         return jsonify([]), 404
-    
+
     times = [
         entry["timestamp"]
         for entry in patient_data["cpap_data"]
@@ -138,7 +138,7 @@ def get_image(room, timestamp):
         tuple:
             dict: CPAP record if found, otherwise empty dictionary
             int: HTTP status code (200 if found, 404 if not found)
-    
+
     """
     result = collection.find_one(
         {
