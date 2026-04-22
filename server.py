@@ -114,6 +114,23 @@ def set_commanded_pressure_route():
     "/get_commanded_pressure/<patient_mrn>/<room_number>",
     methods=["GET"]
 )
+	"""Return the latest commanded CPAP pressure for a patient and room.
+
+    This route is called by the patient-side GUI during periodic polling. It
+    looks up the commanded pressure associated with the given patient MRN and
+    room number in the commanded_pressures MongoDB collection. If no matching
+    command is found, it returns None. Otherwise, it returns the stored
+    commanded pressure.
+
+    Args:
+        patient_mrn (str): Patient medical record number included in the route
+            path.
+        room_number (str): Patient room number included in the route path.
+
+    Returns:
+        flask.Response: JSON response containing the commanded CPAP pressure or
+        None if no command is stored.
+    """
 def get_commanded_pressure_route(patient_mrn, room_number):
     pressure_doc = commanded_pressure_collection.find_one(
         {
