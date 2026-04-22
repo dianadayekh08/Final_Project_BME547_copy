@@ -18,7 +18,7 @@ from monitoring_station_helper_functions import (
     is_valid_pressure
 )
 
-BASE_URL = "http://127.0.0.1:5000"
+BASE_URL = "http://67.159.77.97:5000"
 
 
 class SecondWindow:
