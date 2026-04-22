@@ -13,13 +13,41 @@ from monitoring_station_helper_functions import (
 
 
 def main_window():
+    """ Creates and runs the main monitoring station GUI window
+
+    This function initializes the main Tkinter window that allows the user to
+    select a patient room from a dropdown menu. It retrieves occupied room
+    numbers from the database and populates the selection box. The user can
+    open a second window to view patient data or exit the application.
+
+    The function also defines several subfunctions that handle button actions
+    and UI interactions within the main window.
+
+    """
 
     sec_win = None
 
     def exit_bttn_cmmd():
+        """ Closes the main window when the exit button is clicked
+
+        This subfunction is linked to the exit button. When triggered, it calls
+        the destroy method on the root window, which closes the GUI and stops
+        the Tkinter main event loop.
+
+        """
         root.destroy()
 
     def open_second():
+        """ Opens the second window for the selected patient room
+
+        This subfunction is triggered when the "Enter" button is clicked. It
+        retrieves the selected room number from the combobox and opens a new
+        SecondWindow instance for that room.
+
+        If a second window is already open, it is first destroyed to ensure
+        that only one instance of the second window exists at a time.
+
+        """
         nonlocal sec_win
 
         if sec_win is not None and sec_win.win.winfo_exists():
@@ -29,6 +57,13 @@ def main_window():
         sec_win = SecondWindow(patient_room)
 
     def enable_room_number_enter_bttn(event):
+        """ Enables the enter button once a room is selected
+
+        This subfunction is triggered when the user selects a value from the
+        room number combobox. If a valid room number is selected, it enables
+        the "Enter" button so the user can proceed to the second window.
+
+        """
         if room_value.get():
             room_enter_button.config(state="normal")
 
