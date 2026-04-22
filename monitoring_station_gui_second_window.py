@@ -347,7 +347,7 @@ class SecondWindow:
         self.cpap_value_label.grid(row=5, column=2)
         response = requests.post(
             f"{BASE_URL}/monitoring_station/room/{self.patient_room}/pressure",
-            json={"cpap_pressure": float(value)}
+            json={"cpap_pressure": value}
         )
 
     def download_image(self, b64_string):
