@@ -62,6 +62,18 @@ def build_patient_payload(
 
 
 def encode_image_to_base64(image_path):
+    """Encode an image file as a base64 string.
+
+    This helper function opens an image file in binary mode, reads its
+    contents, encodes those contents into base64, and returns the encoded
+    value as a UTF-8 string so it can be included in a JSON payload.
+
+    Args:
+        image_path (str): Path to the image file that should be encoded.
+
+    Returns:
+        str: Base64-encoded string representation of the image file.
+    """
     with open(image_path, "rb") as image_file:
         encoded_bytes = base64.b64encode(image_file.read())
     return encoded_bytes.decode("utf-8")
