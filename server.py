@@ -1,11 +1,3 @@
-# =========================
-# DIANA'S SECTION
-# =========================
-
-
-# =========================
-# ELLA'S SECTION
-# =========================
 from flask import Flask, jsonify, request
 from pymongo import MongoClient
 
@@ -20,6 +12,12 @@ client.admin.command('ping')
 
 db = client["547FinalProject"]
 collection = db["patients"]
+# =========================
+# DIANA'S SECTION
+# =========================
+# =========================
+# ELLA'S SECTION
+# =========================
 
 @app.route("/monitoring_station/rooms", methods=["GET"])
 def get_rooms():
@@ -74,6 +72,19 @@ def get_image(room, timestamp):
         return jsonify({})
 
     return jsonify(result["cpap_records"][0])
+
+
+@app.route("/monitoring_station/room/<room>/pressure", methods=["POST"])
+def update_pressure(room):
+    pressure = request.json.get("cpap_pressure")
+
+    collection.update_one(
+        {"room_number": str(room)},
+        {"$set": {"cpap_pressure": pressure}}
+    )
+
+    return jsonify({"status": "updated"})
+
 
 if __name__ == "__main__":
     app.run()
