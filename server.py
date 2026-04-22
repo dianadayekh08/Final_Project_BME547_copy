@@ -16,7 +16,6 @@ if os.getenv("TESTING") == "True":
     collection = db["patients"]
 else:
     client = MongoClient(uri)
-    client.admin.command('ping')
     db = client["547FinalProject"]
     collection = db["patients"]
 
@@ -225,4 +224,5 @@ def update_pressure(room):
 
 
 if __name__ == "__main__":
+    client.admin.command('ping')
     app.run()
