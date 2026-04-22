@@ -8,6 +8,8 @@ import os
 
 app = Flask(__name__)
 
+HOST = "http://127.0.0.1:5050"
+
 uri = "mongodb+srv://dianadayekh08_db_user:UkfQ13E8EKMIKq4k@clusterbme574.ef8ljzx.mongodb.net/?appName=ClusterBME574"
 client = MongoClient(uri)
 client.admin.command('ping')  # confirms connection
@@ -104,7 +106,7 @@ def get_commanded_pressure_route(patient_mrn, room_number):
     ), 200
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5050, debug=True)
+    app.run(host=HOST, port=5050, debug=True)
 # =========================
 # ELLA'S SECTION
 # =========================

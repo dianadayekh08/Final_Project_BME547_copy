@@ -11,6 +11,8 @@ from patient_api_helper_functions import (
     get_commanded_pressure,
     )
 
+HOST = "http://127.0.0.1:5050"
+
 class PatientSideGUI:
     def __init__(self, root):
         """Initialize the patient-side GUI application.
@@ -247,7 +249,7 @@ class PatientSideGUI:
 
         try:
             upload_patient_data(
-                "http://127.0.0.1:5050/upload_patient_data",
+                HOST,
                 payload 
             )
 
@@ -270,7 +272,7 @@ class PatientSideGUI:
 
         try:
             response_data = get_commanded_pressure(
-                "http://127.0.0.1:5050/get_commanded_pressure/"
+                HOST,
                 f"{patient_mrn}/{room_number}"
             )
             commanded_pressure = response_data.get("commanded_pressure")
