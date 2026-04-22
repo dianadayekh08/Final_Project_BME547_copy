@@ -80,6 +80,16 @@ class ThirdWindow:
                    ).grid(row=3, column=0, columnspan=2, pady=10)
 
     def download_image(self, b64_string, timestamp):
+        """ Saves a base64-encoded graph image to a file
+
+        This function opens a file dialog to allow the user to select a
+        save location and filename. The provided base64 string is decoded
+        into image bytes and written to a PNG file. The default filename
+        includes the timestamp of the graph.
+
+        If the user cancels the file dialog, no file is saved.
+        
+        """
         file_path = filedialog.asksaveasfilename(
             defaultextension=".png",
             initialfile=f"graph_{timestamp.replace(':', '-')}.png",
