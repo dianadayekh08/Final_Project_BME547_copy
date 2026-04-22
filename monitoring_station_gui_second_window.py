@@ -346,4 +346,11 @@ class SecondWindow:
             f.write(image_bytes)
 
     def open_third_window(self, room_number, time1, time2):
+        """ Opens the third window to compare two graphs
+
+        This function creates a new ThirdWindow instance that displays two
+        CPAP graphs side-by-side based on the provided timestamps and room
+        number.
+        
+        """
         ThirdWindow(room_number, time1, time2)
