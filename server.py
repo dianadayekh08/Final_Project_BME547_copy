@@ -9,9 +9,7 @@ from patient_server_helper_functions import process_patient_upload
 
 app = Flask(__name__)
 
-HOST = "http://127.0.0.1:5050"
-FLASK_HOST = "127.0.0.1"
-FLASK_PORT = 5050
+HOST = "http://67.159.77.97:5000/"
 
 uri = (
     "mongodb+srv://dianadayekh08_db_user:"
@@ -357,4 +355,4 @@ def update_pressure(room):
 
 
 if __name__ == "__main__":
-    app.run(host=FLASK_HOST, port=FLASK_PORT, debug=True)
+    app.run(host="0.0.0.0")
