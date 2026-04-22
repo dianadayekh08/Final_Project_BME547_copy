@@ -4,7 +4,7 @@ from tkinter import messagebox
 from pymongo import MongoClient
 from datetime import datetime
 import base64
-import io
+import requests
 from PIL import Image, ImageTk
 from tkinter import filedialog
 from monitoring_station_gui_third_window import ThirdWindow
@@ -13,11 +13,25 @@ from monitoring_station_helper_functions import (
     convert_datestring_to_iso_string,
     convert_iso_string_to_datestring,
     retrieve_data_entry_times,
-    load_resized_from_base64
+    load_resized_from_base64,
+    acceptable_apnea_count,
+    is_valid_pressure
 )
 
+BASE_URL = "http://127.0.0.1:5000"
 
 class SecondWindow:
+    """ Creates and manages the second window displaying patient data
+
+    This class initializes a Tkinter Toplevel window that displays detailed
+    information for a selected patient room. It retrieves patient data from
+    the backend API, displays CPAP metrics, and allows the user to interact
+    with the data through features such as updating pressure, saving images,
+    and comparing graphs.
+
+    The window also provides navigation controls and validation for user input.
+    
+    """
 
     def __init__(self, patient_room):
         self.win = tk.Toplevel()
@@ -76,7 +90,7 @@ class SecondWindow:
         try:
             apnea_count = latest_cpap_record["apnea_count"]
 
-            if apnea_count >= 2:
+            if acceptable_apnea_count(apnea_count) is False:
                 ttk.Label(self.win,
                           text="Apnea Events: "
                           ).grid(row=7, column=1)
@@ -249,17 +263,11 @@ class SecondWindow:
             self.restore_original()
             return False
 
-    def is_valid_pressure(self, value):
-        try:
-            value = float(value)
-            return 4 <= value <= 25
-        except ValueError:
-            return False
 
     def save_cpap_pressure(self, event=None):
         value = self.cpap_entry.get()
 
-        if not self.is_valid_pressure(value):
+        if not is_valid_pressure(value):
             messagebox.showerror(
                 "Invalid Input",
                 "The pressure entered must be between 4 and 25"
@@ -274,6 +282,13 @@ class SecondWindow:
             text=value + " cmH2O"
         )
         self.cpap_value_label.grid(row=5, column=2)
+        response = requests.post(
+            f"{BASE_URL}/monitoring_station/room/{self.patient_room}/pressure",
+            json={"pressure": value}
+        )
+
+        print(response.status_code)
+        print(response.json())
 
     def download_image(self, b64_string):
         file_path = filedialog.asksaveasfilename(
