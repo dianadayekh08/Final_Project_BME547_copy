@@ -105,8 +105,9 @@ class SecondWindow:
             breathing_rate = latest_cpap_record["breathing_rate_bpm"]
             ttk.Label(self.win, text="Breathing rate: "
                       ).grid(row=6, column=1)
+            breathing_text = str(breathing_rate) + " bpm"
             self.breathing_rate_label = ttk.Label(self.win,
-                                                  text=str(breathing_rate) + " bpm"
+                                                  text=breathing_text
                                                   )
             self.breathing_rate_label.grid(row=6, column=2)
         except KeyError:
@@ -116,14 +117,20 @@ class SecondWindow:
             apnea_count = latest_cpap_record["apnea_count"]
 
             if acceptable_apnea_count(apnea_count) is False:
-                ttk.Label(self.win, text="Apnea Events: ").grid(row=7, column=1)
+                ttk.Label(self.win, text="Apnea Events: "
+                          ).grid(row=7, column=1)
                 style = ttk.Style()
                 style.configure("Red.TLabel", foreground="red")
-                self.apnea_label = ttk.Label(self.win, text=str(apnea_count), style="Red.TLabel")
+                self.apnea_label = ttk.Label(self.win,
+                                             text=str(apnea_count),
+                                             style="Red.TLabel"
+                                             )
                 self.apnea_label.grid(row=7, column=2)
             else:
-                ttk.Label(self.win, text="Apnea Events: ").grid(row=7, column=1)
-                self.apnea_label = ttk.Label(self.win, text=str(apnea_count))
+                ttk.Label(self.win, text="Apnea Events: "
+                          ).grid(row=7, column=1)
+                self.apnea_label = ttk.Label(self.win,
+                                             text=str(apnea_count))
                 self.apnea_label.grid(row=7, column=2)
         except KeyError:
             pass
@@ -131,7 +138,9 @@ class SecondWindow:
         try:
             time_recorded = latest_cpap_record["timestamp"]
             time_formatted = convert_iso_string_to_datestring(time_recorded)
-            self.time_label = ttk.Label(self.win, text="Data as of " + time_formatted)
+            self.time_label = ttk.Label(self.win,
+                                        text="Data as of " + time_formatted
+                                        )
             self.time_label.grid(row=8, column=1, columnspan=2)
 
         except KeyError:
@@ -176,7 +185,6 @@ class SecondWindow:
                                    command=self.update_cpap_pressure)
         update_button.grid(row=9, column=1, columnspan=2)
         self.start_auto_refresh()
-        
 
     def close_cmd(self):
         """ Closes the second window when the user selects a different room
@@ -200,7 +208,7 @@ class SecondWindow:
         display both graphs side-by-side.
 
         """
- 
+
         popup = tk.Toplevel(self.win)
         popup.title("Compare Graphs")
         popup.geometry("300x150")
@@ -224,7 +232,7 @@ class SecondWindow:
             dropdown["values"] = options
 
             popup.after(10000, refresh_dropdown)
-            
+
         download_var = tk.BooleanVar(master=popup,
                                      value=False)
 
@@ -370,16 +378,17 @@ class SecondWindow:
         image_bytes = base64.b64decode(b64_string)
         with open(file_path, "wb") as f:
             f.write(image_bytes)
-    
+
     def refresh_data(self):
         """ Retrieves updated patient data and refreshes the interface
 
-        This function queries the backend for the latest patient data associated
-        with the current room. If new CPAP data is available, it updates the
-        displayed values and replaces the existing graph image.
+        This function queries the backend for the latest patient data
+        associated with the current room. If new CPAP data is available,
+        it updates the displayed values and replaces the existing graph
+        image.
 
-        The function reschedules itself to run periodically, ensuring continuous
-        synchronization with the server.
+        The function reschedules itself to run periodically, ensuring
+        continuous synchronization with the server.
         """
         try:
             patient_data = retrieve_patient_data(self.patient_room)
@@ -389,7 +398,9 @@ class SecondWindow:
             self.cpap_value_label.config(text=new_pressure + " cmH2O")
 
             if "timestamp" in latest:
-                formatted = convert_iso_string_to_datestring(latest["timestamp"])
+                formatted = convert_iso_string_to_datestring(
+                    latest["timestamp"]
+                    )
                 self.time_label.config(text="Data as of " + formatted)
 
             if "flow_plot_image" in latest:
@@ -416,16 +427,16 @@ class SecondWindow:
         except Exception:
             pass
 
-
         self.win.after(30000, self.refresh_data)
 
     def start_auto_refresh(self):
         """ Starts periodic updates of patient data from the server
 
         This function initiates a recurring task that retrieves the most recent
-        CPAP and patient data for the current room. It ensures that the displayed
-        information (pressure, breathing rate, apnea events, timestamps, and graph)
-        remains up to date without requiring user interaction.
+        CPAP and patient data for the current room. It ensures that the
+        displayed information (pressure, breathing rate, apnea events,
+        timestamps, and graph) remains up to date without requiring user
+        interaction.
 
         The function uses Tkinter's after method to schedule updates at a fixed
         interval while keeping the GUI responsive.
