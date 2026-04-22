@@ -172,6 +172,7 @@ def test_get_image_wrong_room(client):
     )
     assert response.status_code == 404
 
+
 def test_update_pressure_sends_correct_room(client):
     c, fake = client
     response = c.post(
@@ -190,5 +191,4 @@ def test_update_pressure_records_pipeline(client):
         "/monitoring_station/room/1/pressure",
         json={"cpap_pressure": 9.0},
     )
-    # Pipeline should be a list (aggregation-style update)
     assert isinstance(fake.last_update_pipeline, list)
