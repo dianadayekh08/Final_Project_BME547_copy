@@ -4,6 +4,9 @@
 
 A full-stack application for monitoring CPAP therapy data in real time. The system includes a patient-side GUI for uploading CPAP session data, a Flask server for storing and serving patient records, and a monitoring station GUI for clinical staff to review and manage patient data.
 
+# License
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
+
 ## Authors
 
 * Ella Alan
