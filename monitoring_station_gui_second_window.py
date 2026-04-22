@@ -151,9 +151,9 @@ class SecondWindow:
                 self.win
             )
 
-            graph_label = ttk.Label(self.win, image=graph)
-            graph_label.image = graph
-            graph_label.grid(row=2, column=3, rowspan=6, columnspan=2)
+            self.graph_label = ttk.Label(self.win, image=graph)
+            self.graph_label.image = graph
+            self.graph_label.grid(row=2, column=3, rowspan=6, columnspan=2)
 
             save_button = ttk.Button(
                 self.win,
@@ -183,6 +183,7 @@ class SecondWindow:
                                    text="Update CPAP Pressure",
                                    command=self.update_cpap_pressure)
         update_button.grid(row=9, column=1, columnspan=2)
+        self.start_auto_refresh()
 
     def close_cmd(self):
         """ Closes the second window when the user selects a different room
@@ -404,6 +405,19 @@ class SecondWindow:
 
 
         self.win.after(30000, self.refresh_data)
+
+    def start_auto_refresh(self):
+        """ Starts periodic updates of patient data from the server
+
+        This function initiates a recurring task that retrieves the most recent
+        CPAP and patient data for the current room. It ensures that the displayed
+        information (pressure, breathing rate, apnea events, timestamps, and graph)
+        remains up to date without requiring user interaction.
+
+        The function uses Tkinter's after method to schedule updates at a fixed
+        interval while keeping the GUI responsive.
+        """
+        self.refresh_data()
 
     def open_third_window(self, room_number, time1, time2):
         """ Opens the third window to compare two graphs
