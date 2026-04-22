@@ -56,6 +56,18 @@ def upload_patient_data_route():
 
 
 @app.route("/set_commanded_pressure", methods=["POST"])
+	"""Store a newly commanded CPAP pressure from the monitoring station.
+
+    This route is called when the monitoring station sends a POST request with
+    a patient MRN, room number, and commanded CPAP pressure. It validates that
+    JSON data and the required fields were received, then stores the most
+    recent commanded pressure in the commanded_pressures MongoDB collection
+    using an upsert operation.
+
+    Returns:
+        flask.Response: JSON response indicating whether the commanded
+        pressure was saved successfully or why the request failed.
+    """
 def set_commanded_pressure_route():
     in_data = request.get_json()
 
