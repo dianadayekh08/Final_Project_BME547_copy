@@ -184,6 +184,7 @@ class SecondWindow:
                                    command=self.update_cpap_pressure)
         update_button.grid(row=9, column=1, columnspan=2)
         self.start_auto_refresh()
+        
 
     def close_cmd(self):
         """ Closes the second window when the user selects a different room
@@ -207,6 +208,7 @@ class SecondWindow:
         display both graphs side-by-side.
 
         """
+ 
         popup = tk.Toplevel(self.win)
         popup.title("Compare Graphs")
         popup.geometry("300x150")
@@ -224,6 +226,12 @@ class SecondWindow:
             state="readonly"
         )
         dropdown.pack(pady=5)
+
+        def refresh_dropdown():
+            options = retrieve_data_entry_times(room)
+            dropdown["values"] = options
+
+            popup.after(10000, refresh_dropdown)
 
         download_var = tk.BooleanVar(master=popup,
                                      value=False)
