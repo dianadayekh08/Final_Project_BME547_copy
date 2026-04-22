@@ -6,6 +6,7 @@ from patient_api_helper_functions import (
     get_commanded_pressure,
     upload_patient_data,
 )
+import requests
 
 
 @pytest.mark.parametrize(
@@ -96,3 +97,12 @@ def test_build_patient_payload_with_complete_cpap_data(tmp_path):
     assert result["flow_plot_image"] == base64.b64encode(b"hello").decode(
         "utf-8"
     )
+
+def test_encode_image_to_base64(tmp_path):
+    test_file = tmp_path / "test_file.txt"
+    test_file.write_bytes(b"abc")
+
+    result = encode_image_to_base64(str(test_file))
+
+    expected = base64.b64encode(b"abc").decode("utf-8")
+    assert result == expected
