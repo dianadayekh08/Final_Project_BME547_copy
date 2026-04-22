@@ -225,6 +225,16 @@ class PatientSideGUI:
 
 
     def lock_patient_identifiers(self):
+        """Disable the MRN and room number entry fields after initial upload.
+
+        This helper method is called in patient_side_gui.py inside the
+        upload_to_server method after the first successful upload. It deactivates
+        the MRN and room number entry boxes so they remain visible in the GUI but
+        can no longer be edited for the current patient.
+
+        Returns:
+            None
+        """
         self.mrn_entry.config(state="disabled")
         self.room_number_entry.config(state="disabled")
 
