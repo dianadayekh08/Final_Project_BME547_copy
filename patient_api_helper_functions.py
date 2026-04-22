@@ -100,6 +100,20 @@ def upload_patient_data(server_url, payload):
 
 
 def get_commanded_pressure(server_url):
+    """Request the latest commanded CPAP pressure for the patient GUI.
+
+    This helper function is called in patient_side_gui.py inside the
+    poll_for_commanded_pressure method. It sends a GET request to the given
+    server URL and returns the JSON response containing the latest commanded
+    CPAP pressure from the server.
+
+    Args:
+        server_url (str): URL of the server route used to retrieve the latest
+            commanded CPAP pressure.
+
+    Returns:
+        dict: JSON response returned by the server.
+    """
     response = requests.get(server_url, timeout=10)
     response.raise_for_status()
     return response.json()
