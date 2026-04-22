@@ -292,21 +292,22 @@ class SecondWindow:
         self.cpap_entry.insert(0, self.original_pressure)
 
     def validate_pressure(self, new_value):
-        if new_value == "":
+        """ Validates CPAP pressure input using helper function
+
+        This function checks whether the entered value is within the valid
+        CPAP pressure range by calling the is_valid_pressure helper function.
+        If the value is invalid, the original pressure value is restored in
+        the entry field.
+
+        Returns:
+            bool: True if the input is valid, False otherwise.
+        
+        """
+        if is_valid_pressure(new_value):
+            return True
+        else:
             self.restore_original()
             return False
-
-        try:
-            value = float(new_value)
-            if 4 <= value <= 25:
-                return True
-            else:
-                self.restore_original()
-                return False
-        except ValueError:
-            self.restore_original()
-            return False
-
 
     def save_cpap_pressure(self, event=None):
         value = self.cpap_entry.get()
@@ -328,11 +329,12 @@ class SecondWindow:
         self.cpap_value_label.grid(row=5, column=2)
         response = requests.post(
             f"{BASE_URL}/monitoring_station/room/{self.patient_room}/pressure",
-            json={"pressure": value}
+            json={"cpap_pressure": value}
         )
 
         print(response.status_code)
         print(response.json())
+
 
     def download_image(self, b64_string):
         file_path = filedialog.asksaveasfilename(
