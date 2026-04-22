@@ -117,6 +117,6 @@ class ThirdWindow:
 
         This function is linked to the "Close" button. When triggered, it
         destroys the current window and exits the comparison view.
-        
+
         """
         self.win.destroy()
