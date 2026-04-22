@@ -67,25 +67,41 @@ class SecondWindow:
         ttk.Label(self.win,
                   text=str(patient_mrn)
                   ).grid(row=3, column=2)
+        
+        try:
+            name = patient_data["patient_name"]
+            ttk.Label(self.win,
+                    text="Patient Name: "
+                    ).grid(row=4, column=1)
+            ttk.Label(self.win,
+                    text=name,
+                    ).grid(row=4, column=2)
+        except KeyError:
+            ttk.Label(self.win,
+                    text="Patient Name: "
+                    ).grid(row=4, column=1)
+        
+        try:
+            latest_cpap_record = patient_data["cpap_records"][-1]
+            latest_cpap_pressure = patient_data["cpap_pressure"]
+            ttk.Label(self.win,
+                    text="Latest recorded CPAP pressure: "
+                    ).grid(row=5, column=1)
+            self.cpap_value_label = ttk.Label(
+                self.win,
+                text=str(latest_cpap_pressure) + " cmH2O"
+            )
+            self.cpap_value_label.grid(row=5, column=2)
+        except KeyError:
+            ttk.Label(self.win,
+                    text="Latest recorded CPAP pressure: "
+                    ).grid(row=5, column=1)
+            self.cpap_value_label = ttk.Label(
+                self.win,
+                text=" " + " cmH2O"
+            )
+            self.cpap_value_label.grid(row=5, column=2)            
 
-        name = patient_data["patient_name"]
-        ttk.Label(self.win,
-                  text="Patient Name: "
-                  ).grid(row=4, column=1)
-        ttk.Label(self.win,
-                  text=name,
-                  ).grid(row=4, column=2)
-
-        latest_cpap_record = patient_data["cpap_records"][-1]
-        latest_cpap_pressure = patient_data["cpap_pressure"]
-        ttk.Label(self.win,
-                  text="Latest recorded CPAP pressure: "
-                  ).grid(row=5, column=1)
-        self.cpap_value_label = ttk.Label(
-            self.win,
-            text=str(latest_cpap_pressure) + " cmH2O"
-        )
-        self.cpap_value_label.grid(row=5, column=2)
 
         try:
             breathing_rate = latest_cpap_record["breathing_rate_bpm"]
