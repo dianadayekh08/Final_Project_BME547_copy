@@ -357,5 +357,4 @@ def update_pressure(room):
 
 
 if __name__ == "__main__":
-    client.admin.command('ping')
-    app.run()
+    app.run(host=FLASK_HOST, port=FLASK_PORT, debug=True)

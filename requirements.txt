@@ -10,3 +10,4 @@ flask
 pillow
 pycryptodome
 mongomock
+matplotlib
