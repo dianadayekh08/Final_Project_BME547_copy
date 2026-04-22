@@ -267,7 +267,7 @@ class SecondWindow:
 
         self.cpap_value_label.grid_forget()
 
-        vcmd = (self.win.register(self.validate_pressure), "%P")
+        vcmd = (self.win.register(is_valid_pressure), "%P")
 
         self.cpap_entry = ttk.Entry(
             self.win,
@@ -290,24 +290,6 @@ class SecondWindow:
         """
         self.cpap_entry.delete(0, tk.END)
         self.cpap_entry.insert(0, self.original_pressure)
-
-    def validate_pressure(self, new_value):
-        """ Validates CPAP pressure input using helper function
-
-        This function checks whether the entered value is within the valid
-        CPAP pressure range by calling the is_valid_pressure helper function.
-        If the value is invalid, the original pressure value is restored in
-        the entry field.
-
-        Returns:
-            bool: True if the input is valid, False otherwise.
-        
-        """
-        if is_valid_pressure(new_value):
-            return True
-        else:
-            self.restore_original()
-            return False
 
     def save_cpap_pressure(self, event=None):
         """ Saves the updated CPAP pressure value
