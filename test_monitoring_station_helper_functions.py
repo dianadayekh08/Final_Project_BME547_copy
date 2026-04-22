@@ -1,5 +1,6 @@
 import pytest
 from server import app, collection
+import os
 
 from monitoring_station_helper_functions import (
     is_valid_pressure,
@@ -10,6 +11,9 @@ from monitoring_station_helper_functions import (
     load_from_base64,
     load_resized_from_base64
 )
+
+
+os.environ["TESTING"] = "True"
 
 
 @pytest.mark.parametrize(
