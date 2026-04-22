@@ -3,19 +3,22 @@
 # =========================
 from flask import Flask, jsonify, request
 from pymongo import MongoClient
+import certifi
 
 from patient_server_helper_functions import process_patient_upload
 
 app = Flask(__name__)
 
 HOST = "http://127.0.0.1:5050"
+FLASK_HOST = "127.0.0.1"
+FLASK_PORT = 5050
 
 uri = (
     "mongodb+srv://dianadayekh08_db_user:"
     "UkfQ13E8EKMIKq4k@clusterbme574.ef8ljzx.mongodb.net/"
     "?appName=ClusterBME574"
 )
-client = MongoClient(uri)
+client = MongoClient(uri, tlsCAFile=certifi.where())
 client.admin.command("ping")  # confirms connection
 db = client["547FinalProject"]
 collection = db["patients"]
@@ -152,7 +155,7 @@ def get_commanded_pressure_route(patient_mrn, room_number):
 
 
 if __name__ == "__main__":
-    app.run(host=HOST, port=5050, debug=True)
+    app.run(host=FLASK_HOST, port=FLASK_PORT, debug=True)
 
 # =========================
 # ELLA'S SECTION
