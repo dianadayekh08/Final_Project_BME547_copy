@@ -38,6 +38,16 @@ def main_window():
         root.destroy()
 
     def open_second():
+        """ Opens the second window for the selected patient room
+
+        This subfunction is triggered when the "Enter" button is clicked. It
+        retrieves the selected room number from the combobox and opens a new
+        SecondWindow instance for that room.
+
+        If a second window is already open, it is first destroyed to ensure that
+        only one instance of the second window exists at a time.
+        
+        """
         nonlocal sec_win
 
         if sec_win is not None and sec_win.win.winfo_exists():
