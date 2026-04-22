@@ -27,6 +27,16 @@ class ThirdWindow:
     """
 
     def __init__(self, room_number, time1, time2):
+        """ Initializes the third window with two graphs to compare
+
+        This constructor retrieves two CPAP flow images for the specified
+        room and timestamps. The images are decoded, resized, and displayed
+        side-by-side in the window with corresponding timestamp labels.
+
+        It also creates buttons that allow the user to download each image
+        and close the window.
+        
+        """
         self.win = tk.Toplevel()
         self.win.title("Third Window")
 
