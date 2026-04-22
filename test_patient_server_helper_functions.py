@@ -62,3 +62,22 @@ def test_process_patient_upload_new_patient_with_cpap():
     assert result["room_number"] == "A101"
     assert result["patient_name"] == "Diana"
     assert len(result["cpap_data"]) == 1
+
+
+def test_process_patient_upload_room_number_change():
+    fake_collection = FakeCollection(
+        {
+            "patient_mrn": "123",
+            "room_number": "A101",
+            "patient_name": "Diana",
+            "cpap_data": [],
+        }
+    )
+
+    in_data = {
+        "patient_mrn": "123",
+        "room_number": "B202",
+    }
+
+    with pytest.raises(ValueError):
+        process_patient_upload(in_data, fake_collection)
