@@ -81,3 +81,29 @@ def test_process_patient_upload_room_number_change():
 
     with pytest.raises(ValueError):
         process_patient_upload(in_data, fake_collection)
+
+
+def test_process_patient_upload_existing_patient_adds_cpap():
+    fake_collection = FakeCollection(
+        {
+            "patient_mrn": "123",
+            "room_number": "A101",
+            "patient_name": "Diana",
+            "cpap_data": [],
+        }
+    )
+
+    in_data = {
+        "patient_mrn": "123",
+        "room_number": "A101",
+        "cpap_pressure": 10,
+        "breathing_rate_bpm": 15.5,
+        "apnea_count": 2,
+        "flow_plot_image": "abc123",
+    }
+
+    result = process_patient_upload(in_data, fake_collection)
+
+    assert len(result["cpap_data"]) == 1
+    assert result["cpap_data"][0]["cpap_pressure"] == 10
+    assert "received_at" in result["cpap_data"][0]
