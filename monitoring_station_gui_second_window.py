@@ -171,6 +171,13 @@ class SecondWindow:
         update_button.grid(row=9, column=1, columnspan=2)
 
     def close_cmd(self):
+        """ Closes the second window when the user selects a different room
+
+        This function is linked to the "Choose a different room" button.
+        When triggered, it destroys the current window, allowing the user
+        to return to the main window and select another patient room.
+        
+        """
         self.win.destroy()
 
     def open_compare_popup(self):
