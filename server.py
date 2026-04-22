@@ -40,10 +40,17 @@ def upload_patient_data_route():
 
     return jsonify({"message": "Upload received successfully."}), 200
 
-@app.route("/get_commanded_pressure/<room_number>", methods=["GET"])
-def get_commanded_pressure_route(room_number):
+
+@app.route(
+    "/get_commanded_pressure/<patient_mrn>/<room_number>",
+    methods=["GET"]
+)
+def get_commanded_pressure_route(patient_mrn, room_number):
     pressure_doc = commanded_pressure_collection.find_one(
-        {"room_number": room_number}
+        {
+            "patient_mrn": patient_mrn,
+            "room_number": room_number,
+        }
     )
 
     if pressure_doc is None:
