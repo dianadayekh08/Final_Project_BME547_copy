@@ -45,6 +45,8 @@ def process_patient_upload(in_data, patient_collection):
                     "breathing_rate_bpm": in_data["breathing_rate_bpm"],
                     "apnea_count": in_data["apnea_count"],
                     "flow_plot_image": in_data["flow_plot_image"],
+                    "timestamp": datetime.now().isoformat(),
+
                 }
             )
 
