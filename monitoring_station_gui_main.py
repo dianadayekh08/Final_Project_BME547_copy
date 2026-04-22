@@ -68,15 +68,16 @@ def main_window():
             room_enter_button.config(state="normal")
 
     def refresh_rooms():
-        """ Continuously updates the list of occupied room numbers in the combobox
+        """ Continuously updates the list of occupied room numbers to be
+        displayed in the combobox
 
-        This subfunction retrieves the current list of occupied room numbers from
-        the database and updates the combobox values accordingly. If no rooms are
-        occupied, the combobox is cleared.
+        This subfunction retrieves the current list of occupied room numbers
+        from the database and updates the combobox values accordingly. If
+        no rooms are occupied, the combobox is cleared.
 
-        The function uses Tkinter's after method to schedule itself to run again
-        after a fixed interval, ensuring that the room list stays up to date
-        without blocking the main GUI event loop.
+        The function uses Tkinter's after method to schedule itself to run
+        again after a fixed interval, ensuring that the room list
+        stays up to date without blocking the main GUI event loop.
 
         """
         room_numbers = retrieve_occupied_rooms()
