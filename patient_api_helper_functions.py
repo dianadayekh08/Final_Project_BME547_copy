@@ -12,6 +12,32 @@ def build_patient_payload(
     apnea_count=None,
     plot_path="",
 ):
+    """Build the JSON payload sent from the patient GUI to the server.
+
+    This helper function creates the dictionary of patient information to be
+    uploaded to the server. It always includes the patient medical record
+    number and room number. It includes the patient name only if one was
+    entered. If both a CPAP pressure and CPAP calculated data are available,
+    it also includes the CPAP pressure, breathing rate, apnea count, and the
+    base64-encoded flow plot image.
+
+    Args:
+        mrn (str): Patient medical record number entered in the GUI.
+        room_number (str): Patient room number entered in the GUI.
+        patient_name (str): Patient name entered in the GUI.
+            Defaults to "".
+        cpap_pressure (str): CPAP pressure entered in the GUI.
+            Defaults to "".
+        breathing_rate_bpm (float or None): Calculated breathing
+            rate in breaths per minute. Defaults to None.
+        apnea_count (int or None): Calculated number of apnea
+            events. Defaults to None.
+        plot_path (str): Path to the saved CPAP flow plot image.
+            Defaults to "".
+
+    Returns:
+        dict: Dictionary containing the patient data to upload to the server.
+    """
     payload = {
         "patient_mrn": mrn,
         "room_number": room_number,
