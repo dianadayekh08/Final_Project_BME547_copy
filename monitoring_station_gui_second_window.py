@@ -224,6 +224,7 @@ class SecondWindow:
         download_check.pack(pady=5)
 
         def compare_action():
+
             chosen = selected.get()
 
             if download_var.get():
@@ -253,6 +254,14 @@ class SecondWindow:
         ).pack(pady=10)
 
     def update_cpap_pressure(self):
+        """ Enables editing of the CPAP pressure value
+
+        This function replaces the current CPAP pressure label with an entry
+        field, allowing the user to input a new pressure value. It pre-fills
+        the entry with the existing value and binds validation and submission
+        behavior to the input field.
+        
+        """
         current_text = self.cpap_value_label.cget("text")
         self.original_pressure = current_text.replace(" cmH2O", "")
 
