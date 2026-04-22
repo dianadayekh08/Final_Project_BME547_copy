@@ -137,3 +137,19 @@ def test_upload_patient_data(monkeypatch):
     result = upload_patient_data(server_url, payload)
 
     assert result == {"message": "Upload received successfully."}
+
+
+def test_get_commanded_pressure(monkeypatch):
+    server_url = "http://testserver/get_commanded_pressure/123/A101"
+
+    def fake_get(url, timeout):
+        assert url == server_url
+        assert timeout == 10
+        return FakeResponse({"commanded_pressure": 8})
+
+    monkeypatch.setattr(requests, "get", fake_get)
+
+    result = get_commanded_pressure(server_url)
+
+    assert result == {"commanded_pressure": 8}
+
