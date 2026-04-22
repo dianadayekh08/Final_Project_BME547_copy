@@ -280,7 +280,7 @@ class PatientSideGUI:
 
         try:
             upload_patient_data(
-                f"{HOST}/upload_patient_data",
+                f"{HOST}upload_patient_data",
                 payload,
             )
 
@@ -315,7 +315,7 @@ class PatientSideGUI:
 
         try:
             response_data = get_commanded_pressure(
-                f"{HOST}/get_commanded_pressure/{patient_mrn}/{room_number}"
+                f"{HOST}get_commanded_pressure/{patient_mrn}/{room_number}"
             )
             commanded_pressure = response_data.get("commanded_pressure")
 
