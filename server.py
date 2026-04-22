@@ -249,8 +249,10 @@ def get_times(room):
         for entry in patient_data["cpap_data"]
         if "timestamp" in entry
     ]
-
-    return jsonify(times), 200
+    if len(times) == 0:
+        return jsonify([]), 404
+    else:
+        return jsonify(times), 200
 
 
 @app.route("/monitoring_station/room/<room>/image/<timestamp>",
@@ -340,7 +342,7 @@ def update_pressure(room):
                                 {
                                     "$mergeObjects": [
                                         {"$arrayElemAt": ["$cpap_data", -1]},
-                                        {"cpap_pressure": pressure}
+                                        {"cpap_pressure": str(pressure)}
                                     ]
                                 }
                             ]
