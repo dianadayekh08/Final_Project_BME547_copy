@@ -310,6 +310,16 @@ class SecondWindow:
             return False
 
     def save_cpap_pressure(self, event=None):
+        """ Saves the updated CPAP pressure value
+
+        This function validates the user-entered pressure value and, if valid,
+        updates the displayed value in the GUI. It also sends a POST request
+        to the backend API to update the pressure in the database.
+
+        If the input is invalid, an error message is displayed and the original
+        value is restored.
+        
+        """
         value = self.cpap_entry.get()
 
         if not is_valid_pressure(value):
