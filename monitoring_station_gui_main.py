@@ -67,6 +67,27 @@ def main_window():
         if room_value.get():
             room_enter_button.config(state="normal")
 
+    def refresh_rooms():
+        """ Continuously updates the list of occupied room numbers in the combobox
+
+        This subfunction retrieves the current list of occupied room numbers from
+        the database and updates the combobox values accordingly. If no rooms are
+        occupied, the combobox is cleared.
+
+        The function uses Tkinter's after method to schedule itself to run again
+        after a fixed interval, ensuring that the room list stays up to date
+        without blocking the main GUI event loop.
+
+        """
+        room_numbers = retrieve_occupied_rooms()
+
+        if room_numbers:
+            combobox_room["values"] = room_numbers
+        else:
+            combobox_room["values"] = []
+
+        root.after(5000, refresh_rooms)
+
     root = tk.Tk()
     root.update()
 
@@ -97,6 +118,7 @@ def main_window():
     exit_button = ttk.Button(root, text="Exit", command=exit_bttn_cmmd)
     exit_button.grid(column=4, row=1, padx=5, pady=5)
 
+    refresh_rooms()
     root.mainloop()
 
 
