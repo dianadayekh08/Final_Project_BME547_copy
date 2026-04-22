@@ -57,7 +57,7 @@ def get_times(room):
     return jsonify(times)
 
 
-@app.route("/monitoring_station/room/<room>/image/<timestamp>", 
+@app.route("/monitoring_station/room/<room>/image/<timestamp>",
            methods=["GET"])
 def get_image(room, timestamp):
     result = collection.find_one(
