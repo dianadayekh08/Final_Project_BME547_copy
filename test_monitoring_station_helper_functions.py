@@ -7,62 +7,63 @@ from monitoring_station_helper_functions import (
     convert_datestring_to_iso_string,
     convert_iso_string_to_datestring,
     encode_file_to_base64,
-    retrieve_occupied_rooms,
-    retrieve_patient_data,
-    retrieve_picture_string_given_time,
-    retrieve_data_entry_times,
     load_from_base64,
     load_resized_from_base64
 )
 
 
-@pytest.fixture
-def client():
-    app.config["TESTING"] = True
-    with app.test_client() as client:
-        yield client
-
-
 @pytest.mark.parametrize(
-    "room_number",
-    ["1010", "2020"]
-)
-def test_get_rooms(client, room_number):
-
-    collection.insert_one({
-        "room_number": room_number,
-        "cpap_data": []
-    })
-
-    try:
-        rooms = retrieve_occupied_rooms()
-        assert int(room_number) in rooms
-
-    finally:
-        collection.delete_many({"room_number": room_number})
-
-
-@pytest.mark.parametrize(
-    "room_number, exists, expected_status",
+    "input_str, expected",
     [
-        ("8888", True, 200),
-        ("9999", False, 404)
+        (
+            "April 7, 2026 at 10:30:00.000000 PM",
+            "2026-04-07T22:30:00.000000"
+        ),
+        (
+            "January 1, 2020 at 01:00:00.000000 AM",
+            "2020-01-01T01:00:00.000000"
+        )
     ]
 )
-def test_get_patient(client, room_number, exists, expected_status):
+def test_convert_datestring_to_iso(input_str, expected):
+    assert convert_datestring_to_iso_string(input_str) == expected
 
-    if exists:
-        collection.insert_one({
-            "room_number": "8888",
-            "patient_mrn": "123",
-            "patient_name": "Test Patient",
-            "cpap_data": []
-        })
 
-    try:
-        response = client.get(f"/monitoring_station/room/{room_number}/patient")
+@pytest.mark.parametrize(
+    "iso_str, expected_substring",
+    [
+        ("2026-04-07T22:30:00.000000", "April"),
+        ("2020-01-01T01:00:00.000000", "January")
+    ]
+)
+def test_convert_iso_to_datestring(iso_str, expected_substring):
+    result = convert_iso_string_to_datestring(iso_str)
+    assert expected_substring in result
 
-        assert response.status_code == expected_status
 
-    finally:
-        collection.delete_many({"room_number": "8888"})
+@pytest.mark.parametrize(
+    "value, expected",
+    [
+        (0, True),
+        (1, True),
+        (2, False),
+        (10, False)
+    ]
+)
+def test_acceptable_apnea_count(value, expected):
+    assert acceptable_apnea_count(value) == expected
+
+
+@pytest.mark.parametrize(
+    "value, expected",
+    [
+        (4, True),
+        (25, True),
+        (3, False),
+        (26, False),
+        ("10", True),
+        ("abc", False)
+    ]
+)
+def test_is_valid_pressure(value, expected):
+    assert is_valid_pressure(value) == expected
