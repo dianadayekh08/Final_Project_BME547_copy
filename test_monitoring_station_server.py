@@ -1,8 +1,12 @@
 import pytest
+import os
 from server import app, collection
 from monitoring_station_helper_functions import (
     encode_file_to_base64
 )
+
+
+os.environ["TESTING"] = "True"
 
 
 @pytest.fixture
