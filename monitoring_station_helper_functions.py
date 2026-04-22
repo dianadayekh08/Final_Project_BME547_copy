@@ -78,9 +78,6 @@ def retrieve_picture_string_given_time(room, time):
     return requests.get(url).json()
 
 
-from datetime import datetime
-
-
 def convert_datestring_to_iso_string(date_str):
     """Convert a formatted date string to ISO format
 
