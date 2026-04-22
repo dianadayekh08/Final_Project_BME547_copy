@@ -98,6 +98,7 @@ def test_build_patient_payload_with_complete_cpap_data(tmp_path):
         "utf-8"
     )
 
+
 def test_encode_image_to_base64(tmp_path):
     test_file = tmp_path / "test_file.txt"
     test_file.write_bytes(b"abc")
@@ -106,3 +107,33 @@ def test_encode_image_to_base64(tmp_path):
 
     expected = base64.b64encode(b"abc").decode("utf-8")
     assert result == expected
+
+
+class FakeResponse:
+    def raise_for_status(self):
+        pass
+
+    def json(self):
+        return self.response_data
+
+    def __init__(self, response_data):
+        self.response_data = response_data
+
+
+def test_upload_patient_data(monkeypatch):
+    server_url = "http://testserver/upload_patient_data"
+    payload = {"patient_mrn": "123", "room_number": "A101"}
+
+    def fake_post(url, json, timeout):
+        assert url == server_url
+        assert json == payload
+        assert timeout == 10
+        return FakeResponse(
+            {"message": "Upload received successfully."}
+        )
+
+    monkeypatch.setattr(requests, "post", fake_post)
+
+    result = upload_patient_data(server_url, payload)
+
+    assert result == {"message": "Upload received successfully."}
