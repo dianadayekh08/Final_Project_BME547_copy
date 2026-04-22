@@ -103,12 +103,12 @@ class SecondWindow:
 
         try:
             breathing_rate = latest_cpap_record["breathing_rate_bpm"]
-            ttk.Label(self.win,
-                      text="Breathing rate: "
+            ttk.Label(self.win, text="Breathing rate: "
                       ).grid(row=6, column=1)
-            ttk.Label(self.win,
-                      text=str(breathing_rate) + "bpm"
-                      ).grid(row=6, column=2)
+            self.breathing_rate_label = ttk.Label(self.win,
+                                                  text=str(breathing_rate) + " bpm"
+                                                  )
+            self.breathing_rate_label.grid(row=6, column=2)
         except KeyError:
             pass
 
@@ -116,31 +116,23 @@ class SecondWindow:
             apnea_count = latest_cpap_record["apnea_count"]
 
             if acceptable_apnea_count(apnea_count) is False:
-                ttk.Label(self.win,
-                          text="Apnea Events: "
-                          ).grid(row=7, column=1)
+                ttk.Label(self.win, text="Apnea Events: ").grid(row=7, column=1)
                 style = ttk.Style()
                 style.configure("Red.TLabel", foreground="red")
-                ttk.Label(self.win,
-                          text=str(apnea_count),
-                          style="Red.TLabel",
-                          ).grid(row=7, column=2)
+                self.apnea_label = ttk.Label(self.win, text=str(apnea_count), style="Red.TLabel")
+                self.apnea_label.grid(row=7, column=2)
             else:
-                ttk.Label(self.win,
-                          text="Apnea Events: "
-                          ).grid(row=7, column=1)
-                ttk.Label(self.win,
-                          text=str(apnea_count),
-                          ).grid(row=7, column=2)
+                ttk.Label(self.win, text="Apnea Events: ").grid(row=7, column=1)
+                self.apnea_label = ttk.Label(self.win, text=str(apnea_count))
+                self.apnea_label.grid(row=7, column=2)
         except KeyError:
             pass
 
         try:
             time_recorded = latest_cpap_record["timestamp"]
             time_formatted = convert_iso_string_to_datestring(time_recorded)
-            self.time_label = ttk.Label(self.win,
-                                        text="Data as of "+time_formatted
-                                        ).grid(row=8, column=1, columnspan=2)
+            self.time_label = ttk.Label(self.win, text="Data as of " + time_formatted)
+            self.time_label.grid(row=8, column=1, columnspan=2)
 
         except KeyError:
             pass
@@ -232,7 +224,7 @@ class SecondWindow:
             dropdown["values"] = options
 
             popup.after(10000, refresh_dropdown)
-
+            
         download_var = tk.BooleanVar(master=popup,
                                      value=False)
 
@@ -407,6 +399,19 @@ class SecondWindow:
                 )
                 self.graph_label.config(image=new_graph)
                 self.graph_label.image = new_graph
+
+            if "breathing_rate_bpm" in latest:
+                self.breathing_rate_label.config(
+                    text=str(latest["breathing_rate_bpm"]) + " bpm"
+                )
+
+            if "apnea_count" in latest:
+                count = latest["apnea_count"]
+                self.apnea_label.config(text=str(count))
+                if acceptable_apnea_count(count):
+                    self.apnea_label.config(style="TLabel")
+                else:
+                    self.apnea_label.config(style="Red.TLabel")
 
         except Exception:
             pass
