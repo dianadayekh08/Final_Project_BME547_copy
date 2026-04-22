@@ -9,3 +9,4 @@ requests
 flask
 pillow
 pycryptodome
+mongomock
