@@ -369,6 +369,41 @@ class SecondWindow:
         image_bytes = base64.b64decode(b64_string)
         with open(file_path, "wb") as f:
             f.write(image_bytes)
+    
+    def refresh_data(self):
+        """ Retrieves updated patient data and refreshes the interface
+
+        This function queries the backend for the latest patient data associated
+        with the current room. If new CPAP data is available, it updates the
+        displayed values and replaces the existing graph image.
+
+        The function reschedules itself to run periodically, ensuring continuous
+        synchronization with the server.
+        """
+        try:
+            patient_data = retrieve_patient_data(self.patient_room)
+            latest = patient_data["cpap_data"][-1]
+
+            new_pressure = str(latest.get("cpap_pressure", ""))
+            self.cpap_value_label.config(text=new_pressure + " cmH2O")
+
+            if "timestamp" in latest:
+                formatted = convert_iso_string_to_datestring(latest["timestamp"])
+                self.time_label.config(text="Data as of " + formatted)
+
+            if "flow_plot_image" in latest:
+                new_graph = load_resized_from_base64(
+                    latest["flow_plot_image"],
+                    self.win
+                )
+                self.graph_label.config(image=new_graph)
+                self.graph_label.image = new_graph
+
+        except Exception:
+            pass
+
+
+        self.win.after(30000, self.refresh_data)
 
     def open_third_window(self, room_number, time1, time2):
         """ Opens the third window to compare two graphs
