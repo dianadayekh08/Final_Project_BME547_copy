@@ -28,6 +28,13 @@ def main_window():
     sec_win = None
 
     def exit_bttn_cmmd():
+        """ Closes the main window when the exit button is clicked
+
+        This subfunction is linked to the exit button. When triggered, it calls
+        the destroy method on the root window, which closes the GUI and stops
+        the Tkinter main event loop.
+        
+        """
         root.destroy()
 
     def open_second():
