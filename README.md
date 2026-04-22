@@ -169,6 +169,8 @@ python monitoring_station_gui_main.py
 7. Staff can update the commanded CPAP pressure, save the flow graph as a PNG, or open the third window to compare two graphs side-by-side.
 8. The **Reset Device** button on the patient-side GUI clears all fields so the interface can be reused for a new patient.
 
+A video of the working product can be accessed with this link: https://duke.box.com/s/4jb4jxd4dtx4mjmkq90z0llvejat74oz
+
 ---
 
 ## Dependencies
