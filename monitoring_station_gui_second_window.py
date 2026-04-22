@@ -20,6 +20,7 @@ from monitoring_station_helper_functions import (
 
 BASE_URL = "http://127.0.0.1:5000"
 
+
 class SecondWindow:
     """ Creates and manages the second window displaying patient data
 
@@ -60,7 +61,7 @@ class SecondWindow:
 
         patient_data = retrieve_patient_data(patient_room)
 
-        patient_mrn = patient_data["mrn"]
+        patient_mrn = patient_data["patient_mrn"]
         ttk.Label(self.win,
                   text="Patient MRN: "
                   ).grid(row=3, column=1)
@@ -71,27 +72,25 @@ class SecondWindow:
         try:
             name = patient_data["patient_name"]
             ttk.Label(self.win,
-                    text="Patient Name: "
-                    ).grid(row=4, column=1)
+                      text="Patient Name: "
+                      ).grid(row=4, column=1)
             ttk.Label(self.win,
-                    text=name,
-                    ).grid(row=4, column=2)
+                      text=name).grid(row=4, column=2)
         except KeyError:
             ttk.Label(self.win,
-                    text="Patient Name: "
-                    ).grid(row=4, column=1)
-
+                      text="Patient Name: "
+                      ).grid(row=4, column=1)
 
         try:
-            latest_cpap_record = patient_data["cpap_records"][-1]
-            latest_cpap_pressure = patient_data["cpap_pressure"]
+            latest_cpap_record = patient_data["cpap_data"][-1]
+            latest_cpap_pressure = latest_cpap_record["cpap_pressure"]
             ttk.Label(self.win,
-                    text="Latest recorded CPAP pressure: "
-                    ).grid(row=5, column=1)
+                      text="Latest recorded CPAP pressure: "
+                      ).grid(row=5, column=1)
             self.cpap_value_label = ttk.Label(
                 self.win,
                 text=str(latest_cpap_pressure) + " cmH2O"
-            )
+                )
             self.cpap_value_label.grid(row=5, column=2)
         except KeyError:
             ttk.Label(self.win,
@@ -101,8 +100,7 @@ class SecondWindow:
                 self.win,
                 text=" " + " cmH2O"
             )
-            self.cpap_value_label.grid(row=5, column=2)            
-
+            self.cpap_value_label.grid(row=5, column=2)     
 
         try:
             breathing_rate = latest_cpap_record["breathing_rate_bpm"]
@@ -150,7 +148,7 @@ class SecondWindow:
 
         try:
             graph = load_resized_from_base64(
-                latest_cpap_record["flow_image"],
+                latest_cpap_record["flow_plot_image"],
                 self.win
             )
 
@@ -162,7 +160,7 @@ class SecondWindow:
                 self.win,
                 text="Save Image",
                 command=lambda: self.download_image(
-                    latest_cpap_record["flow_image"]
+                    latest_cpap_record["flow_plot_image"]
                     )
             )
 
@@ -193,7 +191,7 @@ class SecondWindow:
         This function is linked to the "Choose a different room" button.
         When triggered, it destroys the current window, allowing the user
         to return to the main window and select another patient room.
-        
+
         """
         self.win.destroy()
 
@@ -268,7 +266,7 @@ class SecondWindow:
                     img.save(file_path)
 
             rm_nmbr = self.patient_room
-            patient_data = retrieve_patient_data(rm_nmbr)["cpap_records"][-1]
+            patient_data = retrieve_patient_data(rm_nmbr)["cpap_data"][-1]
 
             time1 = patient_data["timestamp"]
             time2 = convert_datestring_to_iso_string(chosen)
@@ -350,7 +348,7 @@ class SecondWindow:
         self.cpap_value_label.grid(row=5, column=2)
         response = requests.post(
             f"{BASE_URL}/monitoring_station/room/{self.patient_room}/pressure",
-            json={"cpap_pressure": value}
+            json={"cpap_pressure": float(value)}
         )
 
 
