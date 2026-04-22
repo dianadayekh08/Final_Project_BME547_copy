@@ -324,11 +324,15 @@ class SecondWindow:
             json={"cpap_pressure": value}
         )
 
-        print(response.status_code)
-        print(response.json())
-
 
     def download_image(self, b64_string):
+        """ Saves a base64-encoded image to a file
+
+        This function opens a file dialog that allows the user to choose a
+        save location and filename. It decodes the provided base64 string
+        and writes the image data to a PNG file.
+        
+        """
         file_path = filedialog.asksaveasfilename(
             defaultextension=".png",
             filetypes=[("PNG files", "*.png"), ("All files", "*.*")]
