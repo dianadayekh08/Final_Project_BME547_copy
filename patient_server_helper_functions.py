@@ -1,4 +1,25 @@
-def process_patient_upload(in_data, patient_collection):
+def g(in_data, patient_collection):
+    """Create or update a patient record in MongoDB from a GUI upload.
+
+    This helper function is called in server.py inside the
+    upload_patient_data_route function after the upload payload has been
+    validated. If the patient MRN is new, it creates a new patient document in
+    MongoDB. If the patient already exists, it checks that the room number has
+    not changed, updates the patient name if needed, and appends any new CPAP
+    measurement to the patient's cpap_data list.
+
+    Args:
+        in_data (dict): JSON payload received from the patient-side GUI.
+        patient_collection (pymongo.collection.Collection): MongoDB patients
+            collection used to store and update patient documents.
+
+    Returns:
+        dict: The inserted or updated patient document.
+
+    Raises:
+        ValueError: If the uploaded room number does not match the room number
+            already stored for the given patient MRN.
+    """
     patient_mrn = in_data["patient_mrn"]
     room_number = in_data["room_number"]
 
