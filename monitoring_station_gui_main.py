@@ -13,6 +13,17 @@ from monitoring_station_helper_functions import (
 
 
 def main_window():
+    """ Creates and runs the main monitoring station GUI window
+
+    This function initializes the main Tkinter window that allows the user to
+    select a patient room from a dropdown menu. It retrieves occupied room
+    numbers from the database and populates the selection box. The user can
+    open a second window to view patient data or exit the application.
+
+    The function also defines several subfunctions that handle button actions
+    and UI interactions within the main window.
+    
+    """
 
     sec_win = None
 
