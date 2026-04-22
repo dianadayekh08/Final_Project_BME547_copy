@@ -1,6 +1,5 @@
 import pytest
-from server import app
-from monitoring_station_helper_functions import collection
+from server import app, collection
 
 
 @pytest.fixture
@@ -23,3 +22,37 @@ def test_get_rooms_parametrized(client, room_number):
         assert int(room_number) in data
     finally:
         collection.delete_one({"room_number": room_number})
+
+
+@pytest.mark.parametrize(
+    "room_number, expected_status, expected_name",
+    [
+        ("12", 200, "Test Patient"),
+        ("999", 404, None)
+    ]
+)
+def test_get_patient(client, room_number, expected_status, expected_name):
+
+    if room_number == "12":
+        collection.insert_one({
+            "room_number": "12",
+            "patient_mrn": "123",
+            "patient_name": "Test Patient",
+            "cpap_data": []
+        })
+
+    try:
+        url = f"/monitoring_station/room/{room_number}/patient"
+        response = client.get(url)
+        data = response.get_json()
+
+        assert response.status_code == expected_status
+
+        if expected_status == 200:
+            assert data["room_number"] == "12"
+            assert data["patient_name"] == expected_name
+        else:
+            assert data == {}
+
+    finally:
+        collection.delete_many({"room_number": "12"})
