@@ -224,7 +224,19 @@ class SecondWindow:
         download_check.pack(pady=5)
 
         def compare_action():
+            """ Handles graph comparison and optional download action
 
+            This subfunction is triggered when the "Compare" button is clicked
+            in the popup window. It retrieves the user-selected timestamp and,
+            if requested, allows the user to save the corresponding graph image
+            to a file.
+
+            It then identifies the most recent CPAP record for the current
+            patient, converts the selected timestamp into ISO format, and
+            opens the third window to display both graphs side-by-side for
+            comparison. The popup window is closed after the action completes.
+            
+            """
             chosen = selected.get()
 
             if download_var.get():
