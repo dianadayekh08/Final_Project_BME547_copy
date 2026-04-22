@@ -19,6 +19,18 @@ commanded_pressure_collection = db["commanded_pressures"]
 
 
 @app.route("/upload_patient_data", methods=["POST"])
+	"""Receive uploaded patient data from the patient-side GUI.
+
+    This route is called when the patient-side GUI sends a POST request to
+    upload patient information and any available CPAP calculated data. It
+    checks that JSON data was received and that the required patient MRN and
+    room number are present. It then calls the patient upload helper function
+    to create or update the patient record in MongoDB.
+
+    Returns:
+        flask.Response: JSON response indicating whether the upload was
+        successful or why it failed.
+    """
 def upload_patient_data_route():
     in_data = request.get_json()
 
