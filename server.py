@@ -41,6 +41,49 @@ def upload_patient_data_route():
     return jsonify({"message": "Upload received successfully."}), 200
 
 
+@app.route("/set_commanded_pressure", methods=["POST"])
+def set_commanded_pressure_route():
+    in_data = request.get_json()
+
+    if in_data is None:
+        return jsonify({"message": "No JSON data received."}), 400
+
+    patient_mrn = in_data.get("patient_mrn")
+    room_number = in_data.get("room_number")
+    commanded_pressure = in_data.get("commanded_pressure")
+
+    if (
+        patient_mrn is None
+        or room_number is None
+        or commanded_pressure is None
+    ):
+        return jsonify(
+            {
+                "message": (
+                    "patient_mrn, room_number, and commanded_pressure "
+                    "are required."
+                )
+            }
+        ), 400
+
+    commanded_pressure_collection.update_one(
+        {
+            "patient_mrn": patient_mrn,
+            "room_number": room_number,
+        },
+        {
+            "$set": {
+                "patient_mrn": patient_mrn,
+                "room_number": room_number,
+                "commanded_pressure": commanded_pressure,
+            }
+        },
+        upsert=True,
+    )
+
+    return jsonify({"message": "Commanded pressure saved."}), 200
+
+
 @app.route(
     "/get_commanded_pressure/<patient_mrn>/<room_number>",
     methods=["GET"]
