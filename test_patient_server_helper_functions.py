@@ -106,4 +106,4 @@ def test_process_patient_upload_existing_patient_adds_cpap():
 
     assert len(result["cpap_data"]) == 1
     assert result["cpap_data"][0]["cpap_pressure"] == 10
-    assert "received_at" in result["cpap_data"][0]
+    assert "timestamp" in result["cpap_data"][0]
